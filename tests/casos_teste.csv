@@ -1,0 +1,22 @@
+caso;cenario;cod_produto;descricao_produto;filial;preco_promocional;data_inicio;data_fim;resultado_esperado;motivo_esperado
+C01;Linha correta em formato padrão;1006;Farinha de Trigo 1kg;F03;6.64;2026-12-07;2026-12-14;cadastrada;
+C02;Formatos bagunçados (espaços, filial minúscula, R$ com vírgula, data BR);" 1010 ";Sal Refinado 1kg;f02;R$ 27,73;09/12/2026;01/01/2027;cadastrada;
+C03;Produto que não existe no cadastro (kit);2029;Combo Verao;F04;16.35;2026-12-14;2027-01-11;rejeitada;PRODUTO_INEXISTENTE
+C04;Filial que não existe;1005;Macarrao Espaguete 500g;F99;30.00;2026-12-08;2026-12-27;rejeitada;FILIAL_INEXISTENTE
+C05;Filial inativa (encerrada);1037;Escova Dental;F07;3.48;2026-12-01;2026-12-22;rejeitada;FILIAL_INATIVA
+C06;Filial não informada;1031;Sabonete 90g;;7.26;2026-12-05;2026-12-20;rejeitada;FILIAL_VAZIA
+C07;Preço não informado;1028;Sabao em Barra 5un;F01;;2026-12-04;2026-12-15;rejeitada;PRECO_VAZIO
+C08;Preço escrito por extenso;1006;Farinha de Trigo 1kg;F03;doze reais;2026-12-07;2026-12-14;rejeitada;PRECO_INVALIDO
+C09;Data de fim não informada;1003;Acucar Cristal 5kg;F04;23.56;2026-12-12;;rejeitada;DATA_VAZIA
+C10;Data que não existe (31 de fevereiro);1006;Farinha de Trigo 1kg;F03;6.64;31/02/2026;2026-12-14;rejeitada;DATA_INVALIDA
+C11;Promoção que já terminou antes do recebimento;1029;Saco de Lixo 50L;F05;6.00;2026-11-06;2026-11-19;rejeitada;PERIODO_ENCERRADO
+C12;Datas invertidas (fim antes do início);1030;Lustra Moveis 200ml;F01;6.40;2026-12-23;2026-12-06;revisao;DATAS_INVERTIDAS
+C13;Desconto de 89% (provável erro de digitação);1034;Papel Higienico 12un;F05;1.71;2026-12-11;2026-12-28;revisao;DESCONTO_SUSPEITO
+C14;Desconto de 33% (acima do limite automático);1001;Arroz Tipo 1 5kg;F02;13.50;2026-12-05;2026-12-20;revisao;DESCONTO_ACIMA_LIMITE
+C15;Preço abaixo do custo com desconto normal;1056;Nuggets 300g;F02;26.68;2026-12-07;2027-01-02;revisao;ABAIXO_DO_CUSTO
+C16;Preço promocional maior que o preço atual;1058;Torrada 160g;F06;33.15;2026-12-13;2027-01-06;revisao;PRECO_ACIMA_DO_ATUAL
+C17;Código e descrição apontam para produtos diferentes;1012;Farinha de Trigo 1kg;F01;4.00;2026-12-03;2026-12-14;revisao;DESCRICAO_DIVERGENTE
+C18;Sem código, só com a descrição;;Torrada 160g;F04;23.90;2026-12-14;2027-01-04;revisao;CODIGO_VAZIO
+C19;Promoção de quase 5 meses;1045;Manteiga 200g;F01;31.50;2026-12-14;2027-05-09;revisao;DURACAO_LONGA
+C20;Cruza com promoção ativa de outro lote (outro preço);1001;Arroz Tipo 1 5kg;F01;17.00;2026-12-15;2026-12-25;revisao;SOBREPOE_PROMOCAO_ATIVA
+C21;Idêntica a promoção já cadastrada em outro lote;1001;Arroz Tipo 1 5kg;F01;16.32;2026-12-11;2026-12-17;rejeitada;DUPLICADA_LOTE_ANTERIOR
