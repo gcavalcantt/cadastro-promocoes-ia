@@ -1,0 +1,61 @@
+﻿cod_produto;descricao;categoria;preco_atual;custo
+1001;Arroz Tipo 1 5kg;Mercearia;20.02;12.18
+1002;Feijao Carioca 1kg;Mercearia;7.81;4.77
+1003;Acucar Cristal 5kg;Mercearia;33.57;23.68
+1004;Oleo de Soja 900ml;Mercearia;27.13;19.94
+1005;Macarrao Espaguete 500g;Mercearia;36.56;27.30
+1006;Farinha de Trigo 1kg;Mercearia;7.98;4.95
+1007;Cafe Torrado 500g;Mercearia;8.06;5.41
+1008;Molho de Tomate 340g;Mercearia;21.95;14.64
+1009;Biscoito Recheado 130g;Mercearia;6.95;5.00
+1010;Sal Refinado 1kg;Mercearia;35.73;22.80
+1011;Refrigerante Cola 2L;Bebidas;24.88;17.84
+1012;Suco de Uva 1L;Bebidas;5.56;3.39
+1013;Agua Mineral 1,5L;Bebidas;17.32;10.73
+1014;Cerveja Lata 350ml;Bebidas;6.94;4.69
+1015;Energetico 250ml;Bebidas;2.67;1.94
+1016;Cha Gelado 1,5L;Bebidas;19.97;12.92
+1017;Agua de Coco 1L;Bebidas;18.70;13.16
+1018;Refrigerante Guarana 2L;Bebidas;27.36;16.47
+1019;Isotonico 500ml;Bebidas;19.94;13.81
+1020;Suco de Laranja 1L;Bebidas;9.23;6.81
+1021;Detergente 500ml;Limpeza;8.09;5.93
+1022;Agua Sanitaria 2L;Limpeza;22.35;15.68
+1023;Sabao em Po 1kg;Limpeza;21.85;14.01
+1024;Amaciante 2L;Limpeza;12.15;8.49
+1025;Desinfetante 1L;Limpeza;15.46;10.88
+1026;Esponja Multiuso;Limpeza;16.80;11.81
+1027;Limpador Multiuso 500ml;Limpeza;20.42;15.26
+1028;Sabao em Barra 5un;Limpeza;7.55;4.60
+1029;Saco de Lixo 50L;Limpeza;7.36;5.34
+1030;Lustra Moveis 200ml;Limpeza;8.31;6.05
+1031;Sabonete 90g;Higiene;8.04;4.85
+1032;Shampoo 350ml;Higiene;13.44;9.82
+1033;Creme Dental 90g;Higiene;4.22;2.75
+1034;Papel Higienico 12un;Higiene;16.01;11.49
+1035;Desodorante Aerosol;Higiene;19.47;12.24
+1036;Condicionador 350ml;Higiene;3.98;2.61
+1037;Escova Dental;Higiene;4.93;3.21
+1038;Absorvente 8un;Higiene;12.25;8.84
+1039;Fio Dental 50m;Higiene;9.26;6.31
+1040;Sabonete Liquido 250ml;Higiene;26.34;17.74
+1041;Leite Integral 1L;Frios e Laticinios;9.16;5.69
+1042;Queijo Mussarela kg;Frios e Laticinios;46.11;33.14
+1043;Presunto Fatiado kg;Frios e Laticinios;28.28;18.76
+1044;Iogurte Natural 170g;Frios e Laticinios;13.53;9.66
+1045;Manteiga 200g;Frios e Laticinios;41.02;29.47
+1046;Requeijao 200g;Frios e Laticinios;38.97;27.46
+1047;Margarina 500g;Frios e Laticinios;51.68;37.37
+1048;Creme de Leite 200g;Frios e Laticinios;42.19;25.49
+1049;Leite Condensado 395g;Frios e Laticinios;7.31;5.21
+1050;Queijo Parmesao 100g;Frios e Laticinios;26.18;19.62
+1051;Pao de Forma 500g;Padaria e Congelados;23.61;14.30
+1052;Pizza Congelada 460g;Padaria e Congelados;8.20;4.96
+1053;Hamburguer 672g;Padaria e Congelados;39.12;29.32
+1054;Lasanha 600g;Padaria e Congelados;11.39;8.34
+1055;Sorvete 2L;Padaria e Congelados;13.52;9.46
+1056;Nuggets 300g;Padaria e Congelados;37.59;26.91
+1057;Bolo Pronto 400g;Padaria e Congelados;34.93;23.08
+1058;Torrada 160g;Padaria e Congelados;28.28;18.19
+1059;Pao de Queijo 400g;Padaria e Congelados;20.79;15.22
+1060;Batata Congelada 1kg;Padaria e Congelados;5.33;3.74

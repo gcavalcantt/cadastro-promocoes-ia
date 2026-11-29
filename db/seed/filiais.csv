@@ -1,0 +1,9 @@
+﻿cod_filial;nome;cidade;uf;situacao
+F01;Matriz Joao Pessoa;Joao Pessoa;PB;ativa
+F02;Loja Campina Grande;Campina Grande;PB;ativa
+F03;Loja Recife Boa Viagem;Recife;PE;ativa
+F04;Loja Caruaru;Caruaru;PE;ativa
+F05;Loja Natal Ponta Negra;Natal;RN;ativa
+F06;Loja Mossoro;Mossoro;RN;ativa
+F07;Loja Patos (encerrada);Patos;PB;inativa
+F08;Loja Petrolina (encerrada);Petrolina;PE;inativa

@@ -1,0 +1,151 @@
+﻿id_linha;cod_produto;descricao_produto;filial;preco_promocional;data_inicio;data_fim;solicitante
+P-001;1006;Farinha de Trigo 1kg;F03;6.64;2026-12-07;2026-12-14;Joao Batista
+P-002;1020;Suco de Laranja 1L;F04;6.84;2026-12-06;2026-12-31;Carlos Teixeira
+P-003;1015;Energetico 250ml;F01;2.13;13/12/2026;22/12/2026;Joao Batista
+P-004;1034;Papel Higienico 12un;F05;1.71;2026-12-11;2026-12-28;Renata Alves
+P-005;1025;Desinfetante 1L;F06;3.46;2026-12-05;2026-12-15;Mariana Lopes
+P-006;2029;Combo Verao;F04;16.35;2026-12-14;2027-01-11;Carlos Teixeira
+P-007;1058;Torrada 160g;F06;33.15;2026-12-13;2027-01-06;Carlos Teixeira
+P-008;1022;Agua Sanitaria 2L;F06;20.39;2026-12-13;2027-01-07;Renata Alves
+P-009;1013;Agua Mineral 1,5L;F04;12.93;02/12/2026;13/12/2026;Carlos Teixeira
+P-010;1029;Saco de Lixo 50L;F01;6.51;2026-12-07;2026-12-28;Mariana Lopes
+P-011;1045;Manteiga 200g;F06;29.30;2026-12-31;2026-12-04;Renata Alves
+P-012;1032;Shampoo 350ml;F02;15.59;2026-12-11;2026-12-22;Joao Batista
+P-013;1005;Macarrao Espaguete 500g;F99;26.74;2026-12-08;2026-12-27;Mariana Lopes
+P-014;1030;Lustra Moveis 200ml;F03;6.96;2026-12-12;2027-01-09;Mariana Lopes
+P-015;1006;Farinha de Trigo 1kg;F05;6.36;2026-12-07;2026-12-31;Renata Alves
+P-016;1052;Pizza Congelada 460g;F02;7.64;2026-12-04;2026-12-12;Mariana Lopes
+P-017;1010;Sal Refinado 1kg;F03;28.22;2026-12-14;2027-01-01;Patricia Gomes
+P-018;1006;Farinha de Trigo 1kg;F05;6.46;2026-12-06;2026-12-22;Patricia Gomes
+P-019;1060;Batata Congelada 1kg;FXX;4.88;2026-12-13;2026-12-29;Carlos Teixeira
+P-020;1037;Escova Dental;F07;3.48;2026-12-01;2026-12-22;Patricia Gomes
+P-021;2828;Produto Teste;F01;34.96;2026-12-06;2026-12-26;Patricia Gomes
+P-022;1019;Isotonico 500ml;F01;18,88;2026-12-14;2027-01-10;Patricia Gomes
+P-023;1029;Saco de Lixo 50L;F05;5.21;2026-11-06;2026-11-19;Carlos Teixeira
+P-024;1004;Oleo de Soja 900ml;F06;25.17;2026-12-14;2027-01-01;Carlos Teixeira
+P-025;1013;Agua Mineral 1,5L;F01;14.97;2026-12-03;2026-12-18;Joao Batista
+P-026;1011;Refrigerante Cola 2L;F01;18.80;2026-12-06;2026-12-30;Renata Alves
+P-027;1024;Amaciante 2L;F05;R$ 11,42;13/12/2026;23/12/2026;Patricia Gomes
+P-028;1036;Condicionador 350ml;F01;3.23;2026-12-06;2026-12-28;Renata Alves
+P-029;1051;Pao de Forma 500g;F03;18.80;2026-12-09;2027-01-05;Mariana Lopes
+P-030; 1010 ;Sal Refinado 1kg;F02;27,73;2026-12-09;2027-01-01;Patricia Gomes
+P-031;1012;Farinha de Trigo 1kg;F01;4.00;2026-12-03;2026-12-14;Renata Alves
+P-032;1025;Suco de Uva 1L;F01;11.12;2026-12-12;2026-12-27;Joao Batista
+P-033;1028;Sabao em Barra 5un;F01;;2026-12-04;2026-12-15;Mariana Lopes
+P-034;1049;Leite Condensado 395g;F04;5.52;2026-12-05;2026-12-19;Patricia Gomes
+P-035;1019;Isotonico 500ml;F03;16.11;2026-12-04;2026-12-31;Mariana Lopes
+P-036;1048;Creme de Leite 200g;F04;39.43;2026-12-01;2026-12-11;Patricia Gomes
+P-037;1035;Desodorante Aerosol;F04;15.83;2026-12-04;2026-12-10;Joao Batista
+P-038;1017;Agua de Coco 1L;F05;15.28;2026-11-20;2026-11-26;Renata Alves
+P-039;1040;Sabonete Liquido 250ml;F04;23.58;2026-12-01;2026-12-07;Mariana Lopes
+P-040;1024;Amaciante 2L;F03;8.84;2026-12-11;2026-12-27;Mariana Lopes
+P-041;1002;Feijao Carioca 1kg;F03;5.81;2026-12-06;2026-12-15;Patricia Gomes
+P-042;1011;Refrigerante Cola 2L;F03;22.02;2026-12-12;2027-01-09;Mariana Lopes
+P-043;1045;Manteiga 200g;F01;31.50;2026-12-14;2027-05-09;Carlos Teixeira
+P-044;1034;Papel Higienico 12un;F03;19.97;2026-12-07;2026-12-30;Joao Batista
+P-045;1002;Feijao Carioca 1kg;F03;5.73;2026-12-07;2026-12-22;Renata Alves
+P-046;1002;Feijao Carioca 1kg;F06;6.67;2026-12-03;2026-12-14;Patricia Gomes
+P-047;1059;Pao de Queijo 400g;F06;15.30;2026-12-09;2027-01-01;Carlos Teixeira
+P-048;1023;Sabao em Po 1kg;F03;17.61;2026-12-03;2026-12-18;Renata Alves
+P-049;1059;Pao de Queijo 400g;F04;18.36;2026-12-01;2026-12-14;Mariana Lopes
+P-050;1026;Esponja Multiuso;f04;R$ 12,84;01/12/2026;22/12/2026;Mariana Lopes
+P-051;1021;Detergente 500ml;F05;6.47;2026-12-13;2026-12-19;Mariana Lopes
+P-052; 1010 ;Sal Refinado 1kg;F01;30.17;11/12/2026;05/01/2027;Carlos Teixeira
+P-053;1048;Creme de Leite 200g;F06;29.98;2026-12-06;2026-12-13;Patricia Gomes
+P-054;1052;Pizza Congelada 460g;f06;R$ 5,88;2026-12-02;2026-12-16;Patricia Gomes
+P-055;1005;Macarrao Espaguete 500g;F10;30.19;2026-12-02;2026-12-30;Renata Alves
+P-056;1017;Agua de Coco 1L;F03;15.51;2026-12-02;2026-12-14;Joao Batista
+P-057;2156;Cesta Basica Premium;F05;25.08;2026-12-02;2026-12-24;Carlos Teixeira
+P-058;1024;Amaciante 2L;F01;13.75;2026-12-01;2026-12-19;Mariana Lopes
+P-059;1031;Sabonete 90g;F05;6.95;2026-12-02;2026-12-08;Joao Batista
+P-060;1027;Limpador Multiuso 500ml;F05;15.39;2026-11-10;2026-11-18;Renata Alves
+P-061;1057;Bolo Pronto 400g;F01;30.21;2026-12-04;2026-12-22;Mariana Lopes
+P-062;1038;Absorvente 8un;F03;9.49;2026-12-10;2026-12-22;Mariana Lopes
+P-063;1048;Creme de Leite 200g;f02;34,89;08/12/2026;21/12/2026;Carlos Teixeira
+P-064;1032;Shampoo 350ml;F06;;2026-12-05;2026-12-30;Mariana Lopes
+P-065;1039;Fio Dental 50m;F03;8,61;2026-12-03;2026-12-15;Renata Alves
+P-066;1056;Nuggets 300g;F02;26.68;2026-12-07;2027-01-02;Renata Alves
+P-067;1031;Sabonete 90g;;7.26;2026-12-05;2026-12-20;Patricia Gomes
+P-068;1026;Esponja Multiuso;F0A;13.22;2026-12-09;2026-12-17;Carlos Teixeira
+P-069;1055;Sorvete 2L;F06;12.60;2026-12-31;2026-12-07;Patricia Gomes
+P-070;1053;Hamburguer 672g;F03;36.86;2026-12-10;2026-12-30;Mariana Lopes
+P-071;1023;Sabao em Po 1kg;F03;17.61;2026-12-03;2026-12-18;Renata Alves
+P-072;1019;Isotonico 500ml;F05;2.56;2026-12-07;2026-12-27;Carlos Teixeira
+P-073;1042;Queijo Mussarela kg;F06;4.65;2026-12-14;2027-01-05;Renata Alves
+P-074;1021;Detergente 500ml;F06;5.90;2026-11-10;2026-11-17;Carlos Teixeira
+P-075;1023;Sabao em Po 1kg;F06;18.24;2026-12-05;2026-12-13;Mariana Lopes
+P-076;1026;Esponja Multiuso;F01;14.67;2026-12-04;2026-12-24;Renata Alves
+P-077;1012;Suco de Uva 1L;F03;4.51;2026-12-04;;Patricia Gomes
+P-078;1018;Refrigerante Guarana 2L;F06;21.41;2026-12-11;2026-12-31;Patricia Gomes
+P-079; 1036 ;Condicionador 350ml;f05;3.06;09/12/2026;24/12/2026;Mariana Lopes
+P-080;1051;Pao de Forma 500g;F01;16.91;2026-12-08;2026-12-28;Mariana Lopes
+P-081;1015;Energetico 250ml;F03;1.95;2026-12-12;2027-05-20;Patricia Gomes
+P-082;1018;Refrigerante Guarana 2L;F04;24.73;2026-12-12;2027-01-04;Renata Alves
+P-083;1058;Torrada 160g;F05;23.00;2026-12-24;2026-12-14;Patricia Gomes
+P-084;1014;Cerveja Lata 350ml;F06;5.24;2026-12-03;2027-01-04;Joao Batista
+P-085;1048;Creme de Leite 200g;F06;31.59;2026-12-07;2026-12-22;Carlos Teixeira
+P-086; 1040 ;Sabonete Liquido 250ml;f01;19.12;2026-12-07;2026-12-24;Joao Batista
+P-087;1007;Cafe Torrado 500g;F10;7.15;2026-12-04;2026-12-10;Patricia Gomes
+P-088;1019;Isotonico 500ml;F08;17.43;2026-12-12;2027-01-01;Patricia Gomes
+P-089;1046;Requeijao 200g;F06;27.51;2026-12-09;2027-05-06;Mariana Lopes
+P-090;1029;Saco de Lixo 50L;F02;6.01;2026-12-10;2026-12-27;Carlos Teixeira
+P-091;1021;Detergente 500ml;F01;5.83;2026-12-12;2026-12-25;Patricia Gomes
+P-092;1008;Agua Sanitaria 2L;F06;16.87;2026-12-13;2026-12-22;Carlos Teixeira
+P-093; 1038 ;Absorvente 8un;f05;10,91;2026-12-07;2026-12-25;Patricia Gomes
+P-094;1040;Sabonete Liquido 250ml;F05;4.95;2026-12-07;2027-01-04;Patricia Gomes
+P-095;1028;Sabao em Barra 5un;F06;1.25;2026-12-13;2027-01-02;Renata Alves
+P-096;1025;Desinfetante 1L;F05;17.86;2026-12-09;2027-01-06;Patricia Gomes
+P-097;1049;Leite Condensado 395g;F03;6.09;2026-12-07;2026-12-30;Renata Alves
+P-098;1014;Cerveja Lata 350ml;f01;R$ 5,87;2026-12-10;2026-12-19;Renata Alves
+P-099;1018;Refrigerante Guarana 2L;F06;25.11;2026-12-10;2026-12-27;Joao Batista
+P-100;1043;Presunto Fatiado kg;f04;22.01;04/12/2026;19/12/2026;Carlos Teixeira
+P-101;1045;Manteiga 200g;F03;37.69;2026-12-11;2027-01-01;Carlos Teixeira
+P-102;2698;Produto Teste;F05;24.81;2026-12-14;2027-01-02;Mariana Lopes
+P-103;;Torrada 160g;F04;23.90;2026-12-14;2027-01-04;Mariana Lopes
+P-104;1039;Fio Dental 50m;F01;6.56;2026-12-07;2026-12-26;Mariana Lopes
+P-105;1007;Cafe Torrado 500g;F05;6.61;2026-12-02;2026-12-19;Mariana Lopes
+P-106;1040;Sabonete Liquido 250ml;F06;23.93;02/12/2026;25/12/2026;Patricia Gomes
+P-107;2443;Combo Verao;F02;21.20;2026-12-01;2026-12-08;Renata Alves
+P-108;2191;Cesta Basica Premium;F01;20.34;2026-12-06;2026-12-31;Renata Alves
+P-109;1010;Sal Refinado 1kg;F06;37.75;2026-12-10;2026-12-23;Joao Batista
+P-110;1016;Cha Gelado 1,5L;F05;18.31;2026-12-05;2026-12-26;Joao Batista
+P-111;1055;Sorvete 2L;F02;10.08;2026-12-10;2027-01-07;Mariana Lopes
+P-112;1020;Suco de Laranja 1L;F02;11.51;2026-12-03;2026-12-14;Carlos Teixeira
+P-113;1024;Amaciante 2L;F03;8.84;2026-12-11;2026-12-27;Mariana Lopes
+P-114;2155;Combo Verao;F05;19.53;2026-12-11;2026-12-25;Renata Alves
+P-115;1051;Pao de Forma 500g;F02;18.63;08/12/2026;01/01/2027;Joao Batista
+P-116;1048;Creme de Leite 200g;F04;39.43;2026-12-01;2026-12-11;Patricia Gomes
+P-117;1001;Arroz Tipo 1 5kg;F01;16.32;11/12/2026;17/12/2026;Patricia Gomes
+P-118;1030;Lustra Moveis 200ml;F04;6.98;2026-11-07;2026-11-17;Renata Alves
+P-119;1013;Agua Mineral 1,5L;F03;14,75;2026-12-06;2026-12-28;Joao Batista
+P-120; 1044 ;Iogurte Natural 170g;F03;11.69;11/12/2026;18/12/2026;Patricia Gomes
+P-121;1013;Agua Mineral 1,5L;F05;12.55;2027-01-03;2026-12-13;Mariana Lopes
+P-122;1060;Batata Congelada 1kg;F01;4.18;2026-12-05;2026-12-17;Patricia Gomes
+P-123;1059;Pao de Queijo 400g;F04;16.43;2026-12-03;2026-12-19;Mariana Lopes
+P-124;1035;Desodorante Aerosol;F07;15.37;2026-12-14;2027-01-06;Carlos Teixeira
+P-125;1040;Sabonete Liquido 250ml;F04;23.58;2026-12-01;2026-12-07;Mariana Lopes
+P-126;1002;Leite Integral 1L;F04;5.64;2026-12-05;2026-12-11;Carlos Teixeira
+P-127;1030;Lustra Moveis 200ml;F01;6.40;2026-12-23;2026-12-06;Joao Batista
+P-128; 1054 ;Lasanha 600g;F02;8.44;06/12/2026;14/12/2026;Carlos Teixeira
+P-129;1037;Escova Dental;F01;4.12;2026-12-20;2026-12-09;Carlos Teixeira
+P-130;1032;Shampoo 350ml;F03;12.12;2026-12-02;2026-12-27;Renata Alves
+P-131;1014;Cerveja Lata 350ml;F02;6.50;2026-12-14;2027-01-09;Patricia Gomes
+P-132; 1013 ;Agua Mineral 1,5L;F06;15,85;05/12/2026;25/12/2026;Carlos Teixeira
+P-133;1024;Amaciante 2L;F02;9.68;2026-12-02;2026-12-21;Patricia Gomes
+P-134;1029;Saco de Lixo 50L;f03;6,06;2026-12-02;2026-12-22;Joao Batista
+P-135;1026;Esponja Multiuso;F06;14.09;2026-12-13;2026-12-27;Patricia Gomes
+P-136;1011;Refrigerante Cola 2L;F02;21.09;2026-12-08;2027-01-03;Renata Alves
+P-137;1001;Arroz Tipo 1 5kg;F06;18.82;2026-12-05;2026-12-12;Renata Alves
+P-138;1049;Leite Condensado 395g;F02;6.67;2026-12-01;2026-12-21;Renata Alves
+P-139;1005;Macarrao Espaguete 500g;F03;30.92;;2027-01-02;Carlos Teixeira
+P-140;1059;Pao de Queijo 400g;F03;17.36;2026-12-03;2026-12-16;Joao Batista
+P-141;1017;Agua de Coco 1L;F01;;2026-12-13;2027-01-06;Renata Alves
+P-142;1056;Nuggets 300g;F03;35.41;2026-12-14;2026-12-25;Mariana Lopes
+P-143;1001;Arroz Tipo 1 5kg;F03;17.52;2026-12-13;2027-01-04;Carlos Teixeira
+P-144;2956;Combo Verao;F03;17.08;2026-12-10;2026-12-29;Carlos Teixeira
+P-145;1014;Cerveja Lata 350ml;F06;5.35;2026-12-02;2026-12-28;Joao Batista
+P-146;1003;Acucar Cristal 5kg;F04;23.56;2026-12-12;;Patricia Gomes
+P-147;1036;Condicionador 350ml;F01;3.23;2026-12-06;2026-12-28;Renata Alves
+P-148;1028;Sabao em Barra 5un;F02;R$ 5,60;03/12/2026;13/12/2026;Carlos Teixeira
+P-149;1040;Sabonete Liquido 250ml;F03;23.61;2026-12-13;2027-01-03;Joao Batista
+P-150;1017;Agua de Coco 1L;F06;17.25;2026-12-11;2027-01-05;Carlos Teixeira

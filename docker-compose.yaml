@@ -1,0 +1,49 @@
+# Ambiente local reproduzível.
+#   docker compose up --build                 -> banco + aplicação (http://localhost:8000)
+#   docker compose --profile email up --build -> + n8n (http://localhost:5678)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: promocoes
+      POSTGRES_USER: promocoes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-promocoes_local}
+    ports:
+      - "5433:5432"   # 5433 para não conflitar com um Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promocoes -d promocoes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Sobrescreve a DATABASE_URL do .env: dentro do compose o banco é o serviço "db"
+      DATABASE_URL: postgresql://promocoes:${POSTGRES_PASSWORD:-promocoes_local}@db:5432/promocoes
+      DATA_REFERENCIA: ${DATA_REFERENCIA:-2026-11-30}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    profiles: ["email"]
+    environment:
+      GENERIC_TIMEZONE: America/Recife
+      TZ: America/Recife
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  pgdata:
+  n8n_data:
