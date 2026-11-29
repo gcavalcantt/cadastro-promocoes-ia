@@ -1,0 +1,155 @@
+/* Cadastro de promoções — ferramenta interna de atacadista.
+   Identidade: tabela limpa e legível; o único elemento chamativo é o resumo do
+   lote no formato de etiqueta de gôndola (faixa amarela, números condensados). */
+:root {
+  --papel: #F5F7F6;
+  --superficie: #FFFFFF;
+  --tinta: #1C2B33;
+  --tinta-suave: #5A6B73;
+  --linha: #D6DEDB;
+  --acao: #1F4E79;
+  --acao-escura: #163A5A;
+  --etiqueta: #FFD23F;
+  --ok: #2E6B4E;
+  --atencao: #9A6200;
+  --erro: #A23B3B;
+  --fonte: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-numeros: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+a { color: var(--acao); }
+a:hover { color: var(--acao-escura); }
+:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+small { color: var(--tinta-suave); font-size: .85em; }
+
+h1, h2 { font-family: var(--fonte-numeros); font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
+h1 { font-size: 2.25rem; margin: .25rem 0 .5rem; }
+h2 { font-size: 1.5rem; margin: 2.5rem 0 .75rem; }
+h2 small { font-family: var(--fonte); font-weight: 500; font-size: 1rem; }
+
+.apoio { color: var(--tinta-suave); max-width: 70ch; margin: 0 0 1rem; }
+.vazio { color: var(--tinta-suave); padding: 1.5rem 0; }
+.trilha { margin: 0; color: var(--tinta-suave); font-size: .9rem; }
+
+/* Barra superior */
+.barra {
+  display: flex; align-items: center; gap: 2rem;
+  padding: .75rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--tinta); color: #fff;
+}
+.barra a { color: #fff; text-decoration: none; }
+.marca { font-family: var(--fonte-numeros); font-weight: 700; font-size: 1.25rem; }
+.menu { display: flex; gap: 1.25rem; flex: 1; }
+.menu a { padding: .25rem 0; border-bottom: 2px solid transparent; }
+.menu a[aria-current="page"] { border-bottom-color: var(--etiqueta); }
+.sessao { display: flex; align-items: center; gap: 1rem; }
+.sessao small { color: #B9C6CC; }
+.sessao form { margin: 0; }
+
+.conteudo { max-width: 76rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+
+/* Formulários e botões */
+.formulario { display: grid; gap: 1rem; max-width: 26rem; }
+.formulario.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; max-width: none; }
+label { display: grid; gap: .35rem; font-weight: 500; }
+input[type=email], input[type=password] {
+  font: inherit; padding: .6rem .75rem;
+  border: 1px solid var(--linha); border-radius: 4px; background: var(--superficie);
+}
+input[type=file] { font: inherit; max-width: 100%; }
+input[type=file]::file-selector-button {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: .55rem 1rem; margin-right: .75rem;
+  border: 1px solid var(--tinta); border-radius: 4px;
+  background: var(--superficie); color: var(--tinta);
+}
+.botao {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: .65rem 1.25rem; border: 0; border-radius: 4px;
+  background: var(--acao); color: #fff;
+}
+.botao:hover { background: var(--acao-escura); }
+.link { font: inherit; background: none; border: 0; padding: 0; color: #fff; text-decoration: underline; cursor: pointer; }
+
+.alerta {
+  padding: .75rem 1rem; margin: 0 0 1rem; max-width: 70ch;
+  border-left: 4px solid var(--atencao); background: #FFF6DA;
+}
+.alerta.erro { border-left-color: var(--erro); background: #FBEAEA; }
+
+.envio {
+  background: var(--superficie); border: 1px solid var(--linha);
+  padding: 1.25rem 1.5rem; margin-top: 1.5rem;
+}
+.envio h2 { margin-top: 0; }
+
+/* Login */
+.login { max-width: 26rem; margin: 10vh auto 0; }
+.marca-etiqueta {
+  display: inline-block; background: var(--etiqueta); color: var(--tinta);
+  font-family: var(--fonte-numeros); font-weight: 700; font-size: 1.1rem;
+  padding: .25rem .75rem; margin-bottom: 1rem;
+}
+
+/* Etiqueta de gôndola: resumo do lote */
+.etiqueta {
+  display: flex; flex-wrap: wrap;
+  background: var(--etiqueta); margin: 1.5rem 0;
+  border-bottom: 6px solid var(--tinta);
+}
+.etiqueta-item {
+  flex: 1 1 9rem; display: grid; padding: 1rem 1.5rem;
+  color: var(--tinta); text-decoration: none;
+  border-right: 1px solid rgba(28, 43, 51, .25);
+}
+.etiqueta-item:last-child { border-right: 0; }
+.etiqueta-item strong {
+  font-family: var(--fonte-numeros); font-weight: 700;
+  font-size: clamp(2.5rem, 6vw, 3.75rem); line-height: 1;
+}
+.etiqueta-item span { font-weight: 500; }
+a.etiqueta-item:hover { background: rgba(255, 255, 255, .35); color: var(--tinta); }
+a.etiqueta-item[aria-current="true"] { background: var(--tinta); color: var(--etiqueta); }
+.etiqueta-item.cadastrada strong { color: var(--ok); }
+.etiqueta-item.revisao strong { color: var(--atencao); }
+.etiqueta-item.rejeitada strong { color: var(--erro); }
+a.etiqueta-item[aria-current="true"] strong { color: var(--etiqueta); }
+
+/* Tabelas */
+.rolagem { overflow-x: auto; background: var(--superficie); border: 1px solid var(--linha); }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .85rem; border-bottom: 1px solid var(--linha); }
+th { font-weight: 600; background: #EEF2F0; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linhas td:nth-child(5) { white-space: nowrap; }
+
+/* Situação e motivos */
+.status { display: inline-block; font-weight: 600; padding-left: .5rem; border-left: 4px solid; }
+.status.cadastrada { border-color: var(--ok); color: var(--ok); }
+.status.revisao { border-color: var(--atencao); color: var(--atencao); }
+.status.rejeitada { border-color: var(--erro); color: var(--erro); }
+.motivos { margin: .4rem 0 0; padding-left: 1.1rem; max-width: 60ch; }
+.motivos li { margin-bottom: .25rem; }
+.motivos li.rejeicao::marker { color: var(--erro); }
+.motivos li.revisao::marker { color: var(--atencao); }
+.sugestao { margin: .4rem 0 0; font-weight: 500; }
+.ajustes { margin-top: .4rem; color: var(--tinta-suave); font-size: .9rem; }
+.ajustes summary { cursor: pointer; }
+.ajustes ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+
+@media (max-width: 40rem) {
+  .barra { flex-wrap: wrap; gap: .75rem 1.25rem; }
+  .sessao { width: 100%; justify-content: space-between; }
+  h1 { font-size: 1.85rem; }
+}

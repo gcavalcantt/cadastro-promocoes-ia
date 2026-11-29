@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set menu = 'lotes' %}
+{% block titulo %}Lotes · Cadastro de promoções{% endblock %}
+{% block conteudo %}
+<h1>Lotes</h1>
+
+<section class="envio">
+  <h2>Enviar planilha da semana</h2>
+  <p class="apoio">CSV com as colunas cod_produto, filial, preco_promocional, data_inicio e data_fim.
+    Cada linha é conferida contra o cadastro de produtos e filiais antes de virar promoção.</p>
+  {% if erro %}<p class="alerta erro" role="alert">{{ erro }}</p>{% endif %}
+  <form method="post" action="/lotes" enctype="multipart/form-data" class="formulario linha">
+    <input type="file" name="arquivo" accept=".csv,text/csv" required>
+    <button class="botao">Processar planilha</button>
+  </form>
+</section>
+
+<section>
+  <h2>Histórico</h2>
+  {% if lotes %}
+  <div class="rolagem">
+    <table>
+      <thead>
+        <tr><th>Lote</th><th>Recebido em</th><th>Enviado por</th><th>Arquivo</th>
+          <th class="num">Linhas</th><th class="num">Cadastradas</th><th class="num">Em revisão</th>
+          <th class="num">Rejeitadas</th><th>Situação</th></tr>
+      </thead>
+      <tbody>
+        {% for l in lotes %}
+        <tr>
+          <td><a href="/lotes/{{ l.codigo }}">{{ l.codigo }}</a></td>
+          <td>{{ l.recebido }}</td>
+          <td>{{ l.enviado_por }}{% if l.origem == 'email' %} <small>(e-mail)</small>{% endif %}</td>
+          <td>{{ l.arquivo_nome or '—' }}</td>
+          <td class="num">{{ l.total_linhas }}</td>
+          <td class="num">{{ l.qtd_cadastradas }}</td>
+          <td class="num">{{ l.qtd_revisao }}</td>
+          <td class="num">{{ l.qtd_rejeitadas }}</td>
+          <td>{% if l.status == 'revertido' %}<span class="status rejeitada">Revertido</span>{% else %}Processado{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="vazio">Nenhum lote enviado ainda. Envie a planilha da semana para começar.</p>
+  {% endif %}
+</section>
+{% endblock %}

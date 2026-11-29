@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set menu = 'lotes' %}
+{% block titulo %}{{ lote.codigo }} · Cadastro de promoções{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="/lotes">Lotes</a> / {{ lote.codigo }}</p>
+<h1>Lote {{ lote.codigo }}</h1>
+<p class="apoio">
+  {{ lote.arquivo_nome or 'Arquivo sem nome' }}, enviado por {{ lote.enviado_por_nome }}
+  {% if lote.origem == 'email' %}por e-mail {% endif %}em {{ lote.recebido }}.
+  Datas conferidas com referência em {{ lote.data_referencia | data_br }}.
+</p>
+
+<nav class="etiqueta" aria-label="Resultado do lote">
+  <div class="etiqueta-item total">
+    <strong>{{ lote.total_linhas }}</strong><span>linhas recebidas</span>
+  </div>
+  {% for chave, qtd in [('cadastrada', lote.qtd_cadastradas), ('revisao', lote.qtd_revisao), ('rejeitada', lote.qtd_rejeitadas)] %}
+  <a class="etiqueta-item {{ chave }}" href="?lista={{ chave }}" {% if lista == chave %}aria-current="true"{% endif %}>
+    <strong>{{ qtd }}</strong><span>{{ NOMES_LISTA[chave] | lower }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% if lote.status == 'revertido' %}
+<p class="alerta erro">Este lote foi revertido: as promoções dele foram desativadas no ERP.</p>
+{% endif %}
+{% for aviso in lote.avisos %}<p class="alerta">{{ aviso }}</p>{% endfor %}
+{% if com_ajustes %}
+<p class="apoio">{{ com_ajustes }} linha{{ 's' if com_ajustes != 1 }} tiveram o formato corrigido automaticamente
+  (espaços, vírgula no preço, data no padrão brasileiro). Os ajustes aparecem em cada linha.</p>
+{% endif %}
+
+<h2>{{ NOMES_LISTA[lista] }} <small>({{ linhas | length }})</small></h2>
+{% if linhas %}
+<div class="rolagem">
+  <table class="linhas">
+    <thead>
+      <tr><th class="num">Linha</th><th>Produto</th><th>Filial</th><th class="num">Preço</th>
+        <th>Período</th><th>Situação e motivos</th></tr>
+    </thead>
+    <tbody>
+      {% for l in linhas %}
+      <tr>
+        <td class="num">{{ l.numero_linha }}<br><small>{{ l.id_linha or '' }}</small></td>
+        <td>
+          {{ l.cod_produto or 'sem código' }}<br>
+          <small>{{ l.descricao_cadastro or l.dados_originais.get('descricao_produto', '') }}</small>
+        </td>
+        <td>{{ l.cod_filial or '—' }}</td>
+        <td class="num">{{ l.preco_promocional | brl }}</td>
+        <td>{{ l.data_inicio | data_br }} a {{ l.data_fim | data_br }}</td>
+        <td>
+          <span class="status {{ l.classificacao }}">{{ NOMES_STATUS[l.status] }}</span>
+          {% if l.motivos %}
+          <ul class="motivos">
+            {% for m in l.motivos %}
+            <li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if l.correcao_sugerida and l.correcao_sugerida.get('cod_produto') %}
+          <p class="sugestao">Sugestão: código {{ l.correcao_sugerida.cod_produto }}.</p>
+          {% endif %}
+          {% if l.normalizacoes %}
+          <details class="ajustes"><summary>{{ l.normalizacoes | length }} ajuste{{ 's' if l.normalizacoes|length != 1 }} automático{{ 's' if l.normalizacoes|length != 1 }}</summary>
+            <ul>{% for n in l.normalizacoes %}<li>{{ n }}</li>{% endfor %}</ul>
+          </details>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="vazio">Nenhuma linha nesta lista.</p>
+{% endif %}
+{% endblock %}
