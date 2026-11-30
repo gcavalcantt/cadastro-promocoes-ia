@@ -44,7 +44,16 @@ def pagina(request, nome: str, conn, usuario: dict | None = None, status_code: i
 
 templates.env.filters["brl"] = brl
 templates.env.filters["data_br"] = data_br
-templates.env.filters["pct"] = lambda v: f"{v:.1f}%".replace(".", ",")
+templates.env.filters["pct"] = lambda v: f"{float(v):.1f}%".replace(".", ",")
+
+
+def horas(minutos) -> str:
+    minutos = int(round(float(minutos)))
+    h, m = divmod(minutos, 60)
+    return f"{h}h{m:02d}" if h else f"{m} min"
+
+
+templates.env.filters["horas"] = horas
 templates.env.globals["NOMES_LISTA"] = NOMES_LISTA
 templates.env.globals["NOMES_STATUS"] = NOMES_STATUS
 templates.env.globals["NOMES_DECISAO"] = NOMES_DECISAO

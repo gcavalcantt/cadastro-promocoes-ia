@@ -1,4 +1,6 @@
-"""Aplicação FastAPI: rotas, arquivos estáticos e tratamento de sessão."""
+"""Aplicação FastAPI: rotas, arquivos estáticos, sessão e tratamento de erros."""
+import logging
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -7,7 +9,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.auth import NaoAutenticado, SemPermissao
 from app.db import conectar
-from app.routers import aprovacoes, autenticacao, lotes
+from app.migracoes import pendentes as migracoes_pendentes
+from app.routers import aprovacoes, autenticacao, lotes, painel
 from app.telas import templates
 
 app = FastAPI(title="Cadastro de Promoções com IA", docs_url=None, redoc_url=None)
@@ -15,6 +18,8 @@ app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "st
 app.include_router(autenticacao.router)
 app.include_router(lotes.router)
 app.include_router(aprovacoes.router)
+app.include_router(painel.router)
+log = logging.getLogger("app")
 
 
 @app.exception_handler(NaoAutenticado)
@@ -29,9 +34,21 @@ def sem_permissao(request: Request, exc: SemPermissao):
         "mensagem": "Seu perfil é de operador. Peça a um aprovador para decidir este caso."}, status_code=403)
 
 
+@app.exception_handler(Exception)
+def erro_inesperado(request: Request, exc: Exception):
+    """Falha não prevista: registra o detalhe no log com um código e mostra uma mensagem útil."""
+    referencia = uuid.uuid4().hex[:8]
+    log.error("Erro %s em %s %s", referencia, request.method, request.url.path, exc_info=exc)
+    return templates.TemplateResponse(request, "erro.html", {
+        "titulo": "Não foi possível concluir esta ação",
+        "mensagem": "Nada foi gravado pela metade: a operação foi desfeita por inteiro. Tente de novo. "
+                    f"Se continuar, avise o responsável técnico informando o código {referencia}."},
+        status_code=500)
+
+
 @app.get("/")
 def inicio():
-    return RedirectResponse("/lotes", status_code=303)
+    return RedirectResponse("/painel", status_code=303)
 
 
 @app.get("/health")
@@ -46,4 +63,5 @@ def health_db():
         linha = conn.execute(
             "SELECT (SELECT count(*) FROM produtos) AS produtos, (SELECT count(*) FROM filiais) AS filiais"
         ).fetchone()
-    return {"status": "ok", **linha}
+        pendentes = migracoes_pendentes(conn)
+    return {"status": "ok" if not pendentes else "banco_desatualizado", **linha, "migracoes_pendentes": pendentes}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% set menu = 'painel' %}
+{% set t = dados.totais %}
+{% block titulo %}Painel · Cadastro de promoções{% endblock %}
+{% block conteudo %}
+<h1>Painel</h1>
+<p class="apoio">Resultado das planilhas recebidas. Os números vêm direto do banco; no fim da página está a consulta de cada um.</p>
+
+{% if migracoes_pendentes %}
+<p class="alerta erro" role="alert">O banco está desatualizado em relação ao código: falta aplicar
+  {{ migracoes_pendentes | join(', ') }}. Rode <code>python -m db.migrate</code> apontando para este banco.</p>
+{% endif %}
+
+<form method="get" class="filtros-painel">
+  <label>Filial
+    <select name="filial">
+      <option value="">Todas</option>
+      {% for f in filiais %}<option value="{{ f.cod_filial }}" {% if filtros.filial == f.cod_filial %}selected{% endif %}>{{ f.cod_filial }}, {{ f.nome }}{% if f.situacao != 'ativa' %} (inativa){% endif %}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Produto
+    <select name="produto">
+      <option value="">Todos</option>
+      {% for p in produtos %}<option value="{{ p.cod_produto }}" {% if filtros.produto == p.cod_produto %}selected{% endif %}>{{ p.descricao }} ({{ p.cod_produto }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Recebidas de <input type="date" name="de" value="{{ filtros.de or '' }}"></label>
+  <label>até <input type="date" name="ate" value="{{ filtros.ate or '' }}"></label>
+  <label class="opcao"><input type="checkbox" name="revertidos" value="1" {% if filtros.incluir_revertidos %}checked{% endif %}> Incluir lotes revertidos</label>
+  <div class="botoes">
+    <button class="botao">Aplicar filtros</button>
+    <a href="/painel">Limpar</a>
+  </div>
+</form>
+
+{% for a in dados.alertas %}
+<p class="alerta erro" role="alert">{{ a.texto }}{% if a.lote_codigo %} <a href="/lotes/{{ a.lote_codigo }}?lista=rejeitada">Ver as rejeições</a>{% endif %}</p>
+{% endfor %}
+
+{% if t.recebidas == 0 %}
+<p class="vazio">Nenhuma linha recebida com esses filtros.</p>
+{% else %}
+<div class="etiqueta" aria-label="Totais">
+  <div class="etiqueta-item total"><strong>{{ t.recebidas }}</strong><span>linhas recebidas</span></div>
+  <div class="etiqueta-item cadastrada"><strong>{{ t.cadastradas }}</strong><span>cadastradas sozinhas</span></div>
+  <div class="etiqueta-item revisao"><strong>{{ t.revisao }}</strong><span>foram para revisão</span></div>
+  <div class="etiqueta-item rejeitada"><strong>{{ t.rejeitadas }}</strong><span>rejeitadas ({{ dados.taxa_rejeicao | pct }})</span></div>
+</div>
+<p class="apoio">Situação agora: {{ t.pendentes }} aguardando aprovação, {{ t.aprovadas }} aprovadas,
+  {{ t.reprovadas }} reprovadas e {{ t.ativas_erp }} promoções ativas no ERP.</p>
+
+<div class="destaques">
+  <section class="tempo">
+    <h2>Tempo economizado</h2>
+    <p class="numero-grande">{{ dados.tempo.economia_min | horas }}</p>
+    <p class="apoio">À mão, as {{ t.recebidas }} linhas levariam {{ dados.tempo.manual_min | horas }}
+      ({{ dados.tempo.minutos_por_linha | int }} min para cadastrar e conferir cada uma). Com a solução, sobra só decidir
+      os {{ t.revisao }} casos em revisão: {{ dados.tempo.com_solucao_min | horas }}
+      ({{ dados.tempo.minutos_por_revisao | int }} min cada). As premissas ficam em <code>parametros.py</code>
+      e devem ser medidas no cliente.</p>
+  </section>
+  <section class="insights">
+    <h2>O que chama atenção</h2>
+    <ul>{% for i in dados.insights %}<li>{{ i }}</li>{% else %}<li>Sem destaques com esses filtros.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<div class="graficos">
+  <section>
+    <h2>Rejeições por motivo</h2>
+    <div class="grafico" id="g-rejeicoes" role="img" aria-label="Linhas rejeitadas por motivo"></div>
+    {% set rej = dados.motivos | selectattr('severidade', 'equalto', 'rejeicao') | list %}
+    <details><summary>Ver em tabela</summary><table>
+      <thead><tr><th>Motivo</th><th class="num">Linhas</th></tr></thead>
+      <tbody>{% for m in rej %}<tr><td>{{ m.nome }}</td><td class="num">{{ m.linhas }}</td></tr>{% endfor %}</tbody>
+    </table></details>
+  </section>
+  <section>
+    <h2>Motivos de revisão</h2>
+    <div class="grafico" id="g-revisoes" role="img" aria-label="Linhas em revisão por motivo"></div>
+    {% set rev = dados.motivos | selectattr('severidade', 'equalto', 'revisao') | list %}
+    <details><summary>Ver em tabela</summary><table>
+      <thead><tr><th>Motivo</th><th class="num">Linhas</th></tr></thead>
+      <tbody>{% for m in rev %}<tr><td>{{ m.nome }}</td><td class="num">{{ m.linhas }}</td></tr>{% endfor %}</tbody>
+    </table></details>
+  </section>
+  <section class="largo">
+    <h2>Histórico por lote</h2>
+    <div class="grafico" id="g-lotes" role="img" aria-label="Resultado de cada lote e taxa de rejeição"></div>
+    <details><summary>Ver em tabela</summary><div class="rolagem"><table>
+      <thead><tr><th>Lote</th><th>Recebido</th><th class="num">Linhas</th><th class="num">Cadastradas</th><th class="num">Revisão</th><th class="num">Rejeitadas</th><th class="num">Taxa de rejeição</th></tr></thead>
+      <tbody>{% for l in dados.por_lote %}<tr><td><a href="/lotes/{{ l.lote_codigo }}">{{ l.lote_codigo }}</a></td><td>{{ l.recebido }}</td><td class="num">{{ l.linhas }}</td><td class="num">{{ l.cadastradas }}</td><td class="num">{{ l.revisao }}</td><td class="num">{{ l.rejeitadas }}</td><td class="num">{{ l.taxa_rejeicao | pct }}</td></tr>{% endfor %}</tbody>
+    </table></div></details>
+  </section>
+  <section>
+    <h2>Problemas por filial</h2>
+    <div class="grafico" id="g-filiais" role="img" aria-label="Linhas rejeitadas e em revisão por filial"></div>
+    <details><summary>Ver em tabela</summary><table>
+      <thead><tr><th>Filial</th><th class="num">Linhas</th><th class="num">Rejeitadas</th><th class="num">Revisão</th><th class="num">Com problema</th></tr></thead>
+      <tbody>{% for f in dados.por_filial %}<tr><td>{{ f.cod_filial }} {{ f.nome or '(não cadastrada)' }}</td><td class="num">{{ f.linhas }}</td><td class="num">{{ f.rejeitadas }}</td><td class="num">{{ f.revisao }}</td><td class="num">{{ f.taxa_problemas | pct }}</td></tr>{% endfor %}</tbody>
+    </table></details>
+  </section>
+  <section>
+    <h2>Desconto médio por categoria</h2>
+    <div class="grafico" id="g-categorias" role="img" aria-label="Desconto médio das promoções cadastradas por categoria"></div>
+    <details><summary>Ver em tabela</summary><table>
+      <thead><tr><th>Categoria</th><th class="num">Promoções</th><th class="num">Desconto médio</th></tr></thead>
+      <tbody>{% for c in dados.por_categoria %}<tr><td>{{ c.categoria }}</td><td class="num">{{ c.promocoes }}</td><td class="num">{{ c.desconto_medio | pct }}</td></tr>{% endfor %}</tbody>
+    </table></details>
+  </section>
+</div>
+{% endif %}
+
+<section>
+  <h2>Uso da IA</h2>
+  <p class="apoio">Hoje: {{ dados.ia_hoje }} chamadas. Falhas desde o início: {{ dados.ia_falhas }}
+    (quando a IA falha, a aplicação segue só com as regras). Cada chamada fica registrada com modelo, tokens e tempo.</p>
+  {% if dados.uso_ia %}
+  <div class="rolagem"><table>
+    <thead><tr><th>Uso</th><th class="num">Chamadas</th><th class="num">Com sucesso</th><th class="num">Tokens</th><th class="num">Hoje</th></tr></thead>
+    <tbody>{% for u in dados.uso_ia %}<tr><td>{{ {'sugerir_codigo': 'Sugerir código', 'explicar_excecao': 'Explicar exceção', 'resolver_divergencia': 'Resolver divergência', 'resumo_email': 'Resumo do e-mail'}[u.finalidade] }}</td><td class="num">{{ u.chamadas }}</td><td class="num">{{ u.sucesso }}</td><td class="num">{{ u.tokens }}</td><td class="num">{{ u.hoje }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<details class="consultas">
+  <summary>Como cada número é calculado</summary>
+  <p class="apoio">Consultas executadas no banco para esta tela, já com os filtros aplicados
+    (os valores dos filtros entram como parâmetros, nunca colados no texto).</p>
+  {% for nome, sql in consultas.items() %}<h3>{{ nome }}</h3><pre><code>{{ sql }}</code></pre>{% endfor %}
+</details>
+
+<script type="application/json" id="dados-painel">{{ dados | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/static/painel.js"></script>
+{% endblock %}

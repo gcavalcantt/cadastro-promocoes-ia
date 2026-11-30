@@ -213,3 +213,30 @@ textarea, select {
 .explicacao-ia-curta { margin: .4rem 0 0; font-size: .9rem; max-width: 60ch; }
 .pedir-ia { margin: .5rem 0; }
 .pedir-ia .botao { padding: .4rem .9rem; font-size: .9rem; }
+
+/* Painel */
+.filtros-painel { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.25rem; margin: 1rem 0 1.5rem; }
+.filtros-painel label { font-size: .9rem; }
+.filtros-painel select { min-width: 12rem; max-width: 18rem; }
+.filtros-painel input[type=date] { font: inherit; padding: .5rem .6rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--superficie); }
+.filtros-painel .opcao { padding-bottom: .6rem; }
+.filtros-painel .botoes { display: flex; align-items: center; gap: 1rem; }
+.destaques { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem; }
+.destaques h2 { margin-top: 1.5rem; }
+.numero-grande { font-family: var(--fonte-numeros); font-weight: 700; font-size: 3rem; line-height: 1; margin: 0 0 .5rem; color: var(--ok); }
+.insights ul { margin: 0; padding-left: 1.1rem; max-width: 65ch; }
+.insights li { margin-bottom: .5rem; }
+.graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
+.graficos .largo { grid-column: 1 / -1; }
+.grafico { height: 320px; background: var(--superficie); border: 1px solid var(--linha); padding: .75rem; }
+.graficos details { margin-top: .5rem; font-size: .9rem; }
+.graficos details table { margin-top: .5rem; background: var(--superficie); }
+.consultas { margin-top: 2.5rem; }
+.consultas summary { cursor: pointer; font-weight: 600; }
+.consultas h3 { font-size: 1rem; margin: 1.25rem 0 .4rem; }
+.consultas pre { background: var(--tinta); color: #E8EEF1; padding: 1rem; overflow-x: auto; font-size: .8rem; line-height: 1.45; }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; }
+
+@media (max-width: 52rem) {
+  .destaques, .graficos { grid-template-columns: 1fr; }
+}

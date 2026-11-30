@@ -21,9 +21,12 @@ PERMITIR_ABAIXO_DO_CUSTO_AUTOMATICO = False
 DURACAO_MAX_DIAS = 60
 
 # --- Dashboard ---------------------------------------------------------
-# Premissa do tempo economizado: minutos que uma pessoa leva para
-# cadastrar e conferir UMA linha à mão no ERP. Ajustar com o cliente real.
+# Premissas do tempo economizado (ajustar com medição real no cliente):
+# - cadastrar e conferir UMA linha à mão no ERP leva MINUTOS_POR_LINHA_MANUAL;
+# - decidir UM caso em revisão na aplicação leva MINUTOS_POR_REVISAO.
 MINUTOS_POR_LINHA_MANUAL = 3.0
+MINUTOS_POR_REVISAO = 2.0
 
-# Alerta de anomalia: lote com taxa de rejeição acima deste percentual.
+# Alerta de anomalia: lote com taxa de rejeição acima deste percentual,
+# ou (com 3 lotes ou mais) acima da média dos outros lotes + 2 desvios-padrão.
 ALERTA_TAXA_REJEICAO = 35.0
