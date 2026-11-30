@@ -18,7 +18,10 @@ IA_HABILITADA = os.environ.get("IA_HABILITADA", "false").lower() == "true"
 IA_BASE_URL = os.environ.get("IA_BASE_URL", "https://api.groq.com/openai/v1")
 IA_API_KEY = os.environ.get("IA_API_KEY", "")
 IA_MODELO = os.environ.get("IA_MODELO", "")
-IA_LIMITE_CHAMADAS_POR_LOTE = int(os.environ.get("IA_LIMITE_CHAMADAS_POR_LOTE", "60"))
+IA_MODELO_RESERVA = os.environ.get("IA_MODELO_RESERVA", "")  # usado se o principal falhar ou estiver no limite
+IA_LIMITE_CHAMADAS_POR_LOTE = int(os.environ.get("IA_LIMITE_CHAMADAS_POR_LOTE", "5"))
+IA_LIMITE_CHAMADAS_POR_DIA = int(os.environ.get("IA_LIMITE_CHAMADAS_POR_DIA", "300"))
+IA_TIMEOUT_SEGUNDOS = float(os.environ.get("IA_TIMEOUT_SEGUNDOS", "20"))
 
 
 def data_referencia() -> date:

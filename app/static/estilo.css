@@ -205,3 +205,11 @@ textarea, select {
   .caso { grid-template-columns: 1fr; gap: 1rem; }
   .historico li { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Conteúdo gerado por IA: sempre identificado como tal */
+.explicacao-ia { margin: .75rem 0; padding: .6rem .9rem; max-width: 60ch; background: #EEF2F7; border-left: 4px solid var(--acao); }
+.explicacao-ia p { margin: 0; }
+.rotulo-ia { font-size: .85rem; color: var(--tinta-suave); margin-bottom: .3rem !important; }
+.explicacao-ia-curta { margin: .4rem 0 0; font-size: .9rem; max-width: 60ch; }
+.pedir-ia { margin: .5rem 0; }
+.pedir-ia .botao { padding: .4rem .9rem; font-size: .9rem; }

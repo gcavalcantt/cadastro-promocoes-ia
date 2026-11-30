@@ -41,6 +41,7 @@ def pode_aprovar_como_veio(linha: dict) -> bool:
 def analisar_candidatos(linha: dict, produtos: dict) -> list[dict]:
     """Para cada código sugerido, mostra como o preço da linha fica naquele produto."""
     resultado = []
+    recomendado_ia = ((linha.get("correcao_sugerida") or {}).get("ia") or {}).get("cod_produto")
     for cod in codigos_sugeridos(linha.get("correcao_sugerida")):
         p = produtos.get(cod)
         if not p:
@@ -54,6 +55,7 @@ def analisar_candidatos(linha: dict, produtos: dict) -> list[dict]:
             "desconto": desconto_percentual(preco, p["preco_atual"]),
             "alertas": [m.mensagem for m in regra_preco_x_cadastro(preco, p)],
             "informado": cod == linha["cod_produto"],
+            "recomendado_ia": cod == recomendado_ia,
         })
     return resultado
 

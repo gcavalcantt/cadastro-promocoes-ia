@@ -80,8 +80,11 @@
             {% for m in l.motivos %}<li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>{% endfor %}
           </ul>
           {% endif %}
+          {% if l.explicacao_ia %}<p class="explicacao-ia-curta"><strong>Explicação por IA:</strong> {{ l.explicacao_ia }}</p>{% endif %}
           {% if l.status == 'pendente' and l.correcao_sugerida and l.correcao_sugerida.get('cod_produto') %}
-          <p class="sugestao">Sugestão: código {{ l.correcao_sugerida.cod_produto }}.</p>
+          <p class="sugestao">Sugestão{% if l.correcao_sugerida.get('fonte') == 'ia' %} da IA{% endif %}: código {{ l.correcao_sugerida.cod_produto }}.</p>
+          {% elif l.status == 'pendente' and l.correcao_sugerida and l.correcao_sugerida.get('ia') %}
+          <p class="sugestao">A IA indica o código {{ l.correcao_sugerida.ia.cod_produto }} como o mais provável.</p>
           {% endif %}
           {% if l.normalizacoes %}
           <details class="ajustes"><summary>{{ l.normalizacoes | length }} ajuste{{ 's' if l.normalizacoes|length != 1 }} automático{{ 's' if l.normalizacoes|length != 1 }}</summary>
@@ -111,6 +114,8 @@
       {{ h.usuario }} aprovou a linha {{ h.detalhes.numero_linha }}{% if h.detalhes.decisao == 'aprovar_com_correcao' %} com correção{% endif %}: {{ h.detalhes.justificativa }}
     {% elif h.acao == 'LINHA_REPROVADA' %}
       {{ h.usuario }} reprovou a linha {{ h.detalhes.numero_linha }}: {{ h.detalhes.justificativa }}
+    {% elif h.acao == 'IA_SUGERIU_CODIGOS' %}
+      A IA sugeriu código para {{ h.detalhes.linhas }} linha{{ 's' if h.detalhes.linhas != 1 }} em revisão.
     {% elif h.acao == 'LOTE_REVERTIDO' %}
       {{ h.usuario }} reverteu o lote ({{ h.detalhes.promocoes_desativadas }} promoções desativadas): {{ h.detalhes.motivo }}
     {% else %}

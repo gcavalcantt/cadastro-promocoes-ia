@@ -44,6 +44,26 @@
     <ul class="motivos">
       {% for m in l.motivos %}<li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>{% endfor %}
     </ul>
+    {% if l.explicacao_ia %}
+    <div class="explicacao-ia">
+      <p class="rotulo-ia">Explicação gerada por IA. Confira os motivos acima antes de decidir.</p>
+      <p>{{ l.explicacao_ia }}</p>
+    </div>
+    {% elif ia_habilitada %}
+    <form method="post" action="/aprovacoes/{{ l.id }}/explicar" class="pedir-ia">
+      <input type="hidden" name="lote_filtro" value="{{ lote_filtro or '' }}">
+      <button class="botao secundario">Explicar com IA</button>
+    </form>
+    {% endif %}
+    {% if erro_ia and erro_ia.linha_id == l.id %}<p class="alerta" role="alert">{{ erro_ia.mensagem }}</p>{% endif %}
+    {% set sugestao_ia = (l.correcao_sugerida or {}).get('ia') %}
+    {% if sugestao_ia %}
+    <div class="explicacao-ia">
+      <p class="rotulo-ia">Sugestão gerada por IA. Confira a tabela de preços antes de decidir.</p>
+      <p>{% if not l.cod_produto %}Código sugerido: {% else %}A IA indica como mais provável o código {% endif %}{{ sugestao_ia.cod_produto }}
+        (confiança {{ sugestao_ia.confianca }}). {{ sugestao_ia.motivo }}</p>
+    </div>
+    {% endif %}
     {% if l.candidatos %}
     <div class="rolagem">
       <table class="candidatos">
@@ -52,7 +72,7 @@
         <tbody>
           {% for c in l.candidatos %}
           <tr>
-            <td>{{ c.cod_produto }}{% if c.informado %}<br><small>informado</small>{% endif %}</td>
+            <td>{{ c.cod_produto }}{% if c.informado %}<br><small>informado</small>{% endif %}{% if c.recomendado_ia %}<br><small>indicado pela IA</small>{% endif %}</td>
             <td>{{ c.descricao }}</td>
             <td class="num">{{ c.preco_atual | brl }}</td>
             <td class="num">{{ c.custo | brl }}</td>
@@ -85,7 +105,7 @@
       <label class="sub">Código que vale
         <select name="cod_produto">
           <option value="">Escolha</option>
-          {% for c in l.candidatos %}<option value="{{ c.cod_produto }}">{{ c.cod_produto }}, {{ c.descricao }}</option>{% endfor %}
+          {% for c in l.candidatos %}<option value="{{ c.cod_produto }}">{{ c.cod_produto }}, {{ c.descricao }}{% if c.recomendado_ia %} (indicado pela IA){% endif %}</option>{% endfor %}
         </select>
       </label>
       {% endif %}

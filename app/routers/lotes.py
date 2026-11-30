@@ -1,16 +1,20 @@
 """Envio de planilhas, histórico de lotes, detalhe e reversão de um lote."""
+import logging
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 
 from app import consultas
 from app.auth import exigir_aprovador, usuario_atual
 from app.db import conectar
+from app.servicos import assistente
 from app.servicos.erros import ErroNegocio
 from app.servicos.lotes import registrar_lote, reverter_lote
 from app.telas import NOMES_LISTA, pagina
 from app.validacao.normalizacao import ErroArquivo
 
 router = APIRouter()
+log = logging.getLogger(__name__)
 
 TAMANHO_MAXIMO = 2 * 1024 * 1024  # 2 MB: uma planilha semanal tem poucos KB
 
@@ -48,6 +52,12 @@ async def enviar_lote(request: Request, arquivo: UploadFile = File(...), usuario
             resultado = registrar_lote(conn, conteudo, arquivo.filename, usuario_id=usuario["id"])
     except ErroArquivo as e:
         return _tela_lotes(request, usuario, f"Não foi possível ler o arquivo. {e}", 400)
+    # O lote já está gravado. As sugestões da IA são um extra: se falharem, o lote segue igual.
+    try:
+        with conectar() as conn:
+            assistente.sugerir_codigos(conn, resultado["lote_id"])
+    except Exception:
+        log.exception("Falha ao gerar sugestões de IA para o lote %s", resultado["codigo"])
     return RedirectResponse(f"/lotes/{resultado['codigo']}", status_code=303)
 
 
