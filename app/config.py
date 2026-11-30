@@ -32,3 +32,9 @@ def data_referencia() -> date:
     """
     valor = os.environ.get("DATA_REFERENCIA")
     return date.fromisoformat(valor) if valor else date.today()
+
+# Entrada por e-mail (n8n): chave compartilhada e, opcionalmente, remetentes permitidos
+INTEGRACAO_EMAIL_CHAVE = os.environ.get("INTEGRACAO_EMAIL_CHAVE", "")
+INTEGRACAO_EMAIL_REMETENTES = [r.strip().lower() for r in os.environ.get("INTEGRACAO_EMAIL_REMETENTES", "").split(",")
+                               if r.strip()]
+URL_PUBLICA = os.environ.get("URL_PUBLICA", "https://cadastro-promocoes-ia.vercel.app").rstrip("/")

@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: promocoes
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-promocoes_local}
     ports:
-      - "5434:5432"   # 5434 para não conflitar com um Postgres
+      - "5434:5432"   # 5434 para não conflitar com um Postgres já instalado na máquina
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -34,7 +34,8 @@ services:
         condition: service_healthy
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n
+    # Versão fixa: o fluxo n8n/fluxo_email.json foi testado nela
+    image: docker.n8n.io/n8nio/n8n:1.123.102
     profiles: ["email"]
     environment:
       GENERIC_TIMEZONE: America/Recife

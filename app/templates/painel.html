@@ -46,8 +46,8 @@
   <div class="etiqueta-item revisao"><strong>{{ t.revisao }}</strong><span>foram para revisão</span></div>
   <div class="etiqueta-item rejeitada"><strong>{{ t.rejeitadas }}</strong><span>rejeitadas ({{ dados.taxa_rejeicao | pct }})</span></div>
 </div>
-<p class="apoio">Situação agora: {{ t.pendentes }} aguardando aprovação, {{ t.aprovadas }} aprovadas,
-  {{ t.reprovadas }} reprovadas e {{ t.ativas_erp }} promoções ativas no ERP.</p>
+<p class="apoio">Situação agora: {{ t.pendentes }} aguardando aprovação, {{ t.aprovadas }} aprovada{{ 's' if t.aprovadas != 1 }},
+  {{ t.reprovadas }} reprovada{{ 's' if t.reprovadas != 1 }} e {{ t.ativas_erp }} promoç{{ 'ões' if t.ativas_erp != 1 else 'ão' }} ativa{{ 's' if t.ativas_erp != 1 }} no ERP.</p>
 
 <div class="destaques">
   <section class="tempo">

@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app.auth import NaoAutenticado, SemPermissao
 from app.db import conectar
 from app.migracoes import pendentes as migracoes_pendentes
-from app.routers import aprovacoes, autenticacao, lotes, painel
+from app.routers import aprovacoes, autenticacao, integracao, lotes, painel
 from app.telas import templates
 
 app = FastAPI(title="Cadastro de Promoções com IA", docs_url=None, redoc_url=None)
@@ -19,6 +19,7 @@ app.include_router(autenticacao.router)
 app.include_router(lotes.router)
 app.include_router(aprovacoes.router)
 app.include_router(painel.router)
+app.include_router(integracao.router)
 log = logging.getLogger("app")
 
 

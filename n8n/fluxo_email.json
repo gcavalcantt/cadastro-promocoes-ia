@@ -1,0 +1,479 @@
+{
+  "name": "Cadastro de promoções: entrada por e-mail",
+  "nodes": [
+    {
+      "id": "0a0e3b86-8174-4a87-92f5-24a276bc800b",
+      "name": "Ler caixa de entrada",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "resolved",
+        "dataPropertyAttachmentsPrefixName": "attachment_",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "credentials": {
+        "imap": {
+          "id": "CONFIGURAR",
+          "name": "Gmail de teste (IMAP)"
+        }
+      }
+    },
+    {
+      "id": "78091ce8-50ea-4488-a6d2-be213ea72450",
+      "name": "Separar planilha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ===== CONFIGURAÇÃO: ajuste estes três valores =====\nconst CAIXA_DE_TESTE = 'sua.caixa.de.teste@gmail.com';            // e-mail que recebe as planilhas\nconst EMAIL_DO_APROVADOR = '';                                    // vazio = avisa a própria caixa de teste\nconst URL_APLICACAO = 'https://cadastro-promocoes-ia.vercel.app'; // sem barra no final\n// ====================================================\n// Separa o remetente, o assunto e o anexo CSV do e-mail recebido.\n// Ignora e-mails da própria caixa e respostas automáticas, para nunca entrar em loop.\nconst caixa = CAIXA_DE_TESTE.toLowerCase();\nconst de = String($json.from?.value?.[0]?.address ?? $json.from?.text ?? $json.from ?? '');\nconst remetente = ((de.match(/[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}/i) || [''])[0]).toLowerCase();\nconst assunto = String($json.subject ?? '');\nconst automatico = /^(re:\\s*)?(planilha processada|não conseguimos|não encontramos|\\d+ promoç)/i.test(assunto)\n  || /resposta autom|out of office|fora do escritório/i.test(assunto);\nconst anexos = $input.item.binary || {};\nconst chave = Object.keys(anexos).find(k =>\n  (anexos[k].fileName || '').toLowerCase().endsWith('.csv') || (anexos[k].mimeType || '').includes('csv'));\nreturn {\n  json: { remetente, assunto, temPlanilha: !!chave, ignorar: !remetente || remetente === caixa || automatico,\n          nomeArquivo: chave ? anexos[chave].fileName : null,\n          caixa: CAIXA_DE_TESTE, aprovador: EMAIL_DO_APROVADOR || CAIXA_DE_TESTE, urlAplicacao: URL_APLICACAO },\n  binary: chave ? { planilha: anexos[chave] } : {},\n};"
+      }
+    },
+    {
+      "id": "e8c4effb-26bf-457c-8214-16e45f7ec849",
+      "name": "Ignorar respostas automáticas",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "de613b58-3d1a-4694-8f80-29e9568cc861",
+              "leftValue": "={{ $json.ignorar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7e70804b-5d7a-4d5a-9430-447ff45ce410",
+      "name": "Tem planilha CSV?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "35e3f4ae-2a04-409b-89b7-658d4f180be9",
+              "leftValue": "={{ $json.temPlanilha }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d36b4413-3ca0-4202-8917-6b72d3be5d55",
+      "name": "Enviar para a aplicação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.urlAplicacao + '/integracao/email' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "arquivo",
+              "inputDataFieldName": "planilha"
+            },
+            {
+              "name": "remetente",
+              "value": "={{ $json.remetente }}"
+            },
+            {
+              "name": "assunto",
+              "value": "={{ $json.assunto }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "Chave da aplicação"
+        }
+      }
+    },
+    {
+      "id": "74e42e5d-b201-453a-8266-c4445591dec3",
+      "name": "Processou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "d678256f-cc3b-49c5-a833-dccc2c4a227a",
+              "leftValue": "={{ $json.statusCode === 200 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "352fd812-1bdd-4ada-9f6f-743e716dc2cb",
+      "name": "Responder com o resumo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1340,
+        60
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Separar planilha').item.json.caixa }}",
+        "toEmail": "={{ $('Separar planilha').item.json.remetente }}",
+        "subject": "={{ $json.body.assunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.texto }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURAR",
+          "name": "Gmail de teste (SMTP)"
+        }
+      }
+    },
+    {
+      "id": "fb6c89e2-2aa3-473f-9439-7ad46951456e",
+      "name": "Tem casos para aprovar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "8b514cc8-ccc0-4fee-8887-0ca366aff384",
+              "leftValue": "={{ $json.body.aprovacao.pendentes > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2777a714-102e-454a-9971-54e5dafb5fd7",
+      "name": "Avisar o aprovador",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1580,
+        220
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Separar planilha').item.json.caixa }}",
+        "toEmail": "={{ $('Separar planilha').item.json.aprovador }}",
+        "subject": "={{ $json.body.aprovacao.assunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.aprovacao.texto }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURAR",
+          "name": "Gmail de teste (SMTP)"
+        }
+      }
+    },
+    {
+      "id": "271a79be-5412-4fe3-8d0c-b68e4dc9fd06",
+      "name": "Vale responder o erro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        380
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "2f9ea553-9609-4928-8e7f-3bd50679afb3",
+              "leftValue": "={{ ![401, 403].includes($json.statusCode) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e68e520d-3f29-4136-9217-0eeefe6b6dcb",
+      "name": "Responder com o erro",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1580,
+        380
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Separar planilha').item.json.caixa }}",
+        "toEmail": "={{ $('Separar planilha').item.json.remetente }}",
+        "subject": "Não conseguimos processar sua planilha",
+        "emailFormat": "text",
+        "text": "=Olá,\n\nNão conseguimos processar a planilha {{ $('Separar planilha').item.json.nomeArquivo }}.\n\nMotivo: {{ $json.body.mensagem || 'falha inesperada (código ' + $json.statusCode + ')' }}\n\nCorrija e envie de novo respondendo este e-mail com a planilha anexada.\n\nMensagem automática do Cadastro de Promoções.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURAR",
+          "name": "Gmail de teste (SMTP)"
+        }
+      }
+    },
+    {
+      "id": "e8de34f1-1b71-4bb6-b2be-337e4d833709",
+      "name": "Responder que falta o anexo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Separar planilha').item.json.caixa }}",
+        "toEmail": "={{ $json.remetente }}",
+        "subject": "Não encontramos a planilha no seu e-mail",
+        "emailFormat": "text",
+        "text": "Olá,\n\nRecebemos seu e-mail, mas não havia planilha CSV anexada.\n\nEnvie a planilha de promoções em CSV (colunas cod_produto, filial, preco_promocional, data_inicio e data_fim) como anexo.\n\nMensagem automática do Cadastro de Promoções.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURAR",
+          "name": "Gmail de teste (SMTP)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ler caixa de entrada": {
+      "main": [
+        [
+          {
+            "node": "Separar planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar planilha": {
+      "main": [
+        [
+          {
+            "node": "Ignorar respostas automáticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignorar respostas automáticas": {
+      "main": [
+        [
+          {
+            "node": "Tem planilha CSV?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem planilha CSV?": {
+      "main": [
+        [
+          {
+            "node": "Enviar para a aplicação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder que falta o anexo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar para a aplicação": {
+      "main": [
+        [
+          {
+            "node": "Processou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processou?": {
+      "main": [
+        [
+          {
+            "node": "Responder com o resumo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tem casos para aprovar?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vale responder o erro?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem casos para aprovar?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o aprovador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Vale responder o erro?": {
+      "main": [
+        [
+          {
+            "node": "Responder com o erro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
