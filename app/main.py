@@ -7,13 +7,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app.auth import NaoAutenticado, SemPermissao
 from app.db import conectar
-from app.routers import autenticacao, lotes
+from app.routers import aprovacoes, autenticacao, lotes
 from app.telas import templates
 
 app = FastAPI(title="Cadastro de Promoções com IA", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
 app.include_router(autenticacao.router)
 app.include_router(lotes.router)
+app.include_router(aprovacoes.router)
 
 
 @app.exception_handler(NaoAutenticado)

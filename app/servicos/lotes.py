@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from app import config
 from app.servicos import auditoria
+from app.servicos.erros import ErroNegocio
 from app.validacao.motor import CADASTRADA, EM_REVISAO, processar_lote, resumo
 from app.validacao.normalizacao import ler_arquivo
 from app.validacao.referencia import carregar_do_banco
@@ -101,3 +102,42 @@ def registrar_lote(conn, conteudo: bytes, arquivo_nome: str | None, *, usuario_i
                         {"codigo": codigo, "origem": origem, "arquivo": arquivo_nome,
                          "remetente_email": remetente_email, **totais})
     return {"lote_id": lote_id, "codigo": codigo, "resumo": totais, "avisos": avisos}
+
+
+def reverter_lote(conn, codigo: str, usuario_id: int, motivo: str) -> dict:
+    """Desfaz um lote inteiro sem apagar nada.
+
+    - Promoções ativas do lote são desativadas (somem do "ERP", mas ficam registradas).
+    - Linhas cadastradas, aprovadas e pendentes passam a "revertida".
+    - Linhas rejeitadas e reprovadas ficam como estão (nunca viraram promoção).
+    """
+    motivo = (motivo or "").strip()
+    if len(motivo) < 10:
+        raise ErroNegocio("Explique o motivo da reversão com pelo menos 10 caracteres.")
+
+    lote = conn.execute("SELECT id, status FROM lotes WHERE codigo = %s FOR UPDATE", (codigo,)).fetchone()
+    if not lote:
+        raise ErroNegocio("Lote não encontrado.")
+    if lote["status"] == "revertido":
+        raise ErroNegocio("Este lote já foi revertido.")
+
+    desativadas = conn.execute(
+        """UPDATE promocoes SET ativa = false, desativada_em = now(), desativada_por = %s
+           WHERE lote_id = %s AND ativa RETURNING id""",
+        (usuario_id, lote["id"]),
+    ).rowcount
+    linhas = conn.execute(
+        """UPDATE linhas_lote SET status = 'revertida'
+           WHERE lote_id = %s AND status IN ('cadastrada', 'aprovada', 'pendente')""",
+        (lote["id"],),
+    ).rowcount
+    conn.execute(
+        """UPDATE lotes SET status = 'revertido', revertido_por = %s, revertido_em = now(),
+                            motivo_reversao = %s
+           WHERE id = %s""",
+        (usuario_id, motivo, lote["id"]),
+    )
+    auditoria.registrar(conn, "LOTE_REVERTIDO", "lote", lote["id"], usuario_id,
+                        {"codigo": codigo, "motivo": motivo, "promocoes_desativadas": desativadas,
+                         "linhas_revertidas": linhas})
+    return {"codigo": codigo, "promocoes_desativadas": desativadas, "linhas_revertidas": linhas}

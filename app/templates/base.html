@@ -15,6 +15,7 @@
     <a class="marca" href="/lotes">Cadastro de promoções</a>
     <nav class="menu">
       <a href="/lotes" {% if menu == 'lotes' %}aria-current="page"{% endif %}>Lotes</a>
+      <a href="/aprovacoes" {% if menu == 'aprovacoes' %}aria-current="page"{% endif %}>Aprovações{% if pendentes %} <span class="contador" aria-label="{{ pendentes }} pendentes">{{ pendentes }}</span>{% endif %}</a>
     </nav>
     <div class="sessao">
       <span>{{ usuario.nome }} <small>({{ usuario.perfil }})</small></span>

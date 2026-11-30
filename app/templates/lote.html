@@ -22,13 +22,34 @@
 </nav>
 
 {% if lote.status == 'revertido' %}
-<p class="alerta erro">Este lote foi revertido: as promoções dele foram desativadas no ERP.</p>
+<p class="alerta erro">Lote revertido por {{ lote.revertido_por_nome }} em {{ lote.revertido }}.
+  Motivo: {{ lote.motivo_reversao }}. As promoções dele foram desativadas no ERP e os casos pendentes foram encerrados.</p>
 {% endif %}
 {% for aviso in lote.avisos %}<p class="alerta">{{ aviso }}</p>{% endfor %}
-{% if com_ajustes %}
-<p class="apoio">{{ com_ajustes }} linha{{ 's' if com_ajustes != 1 }} tiveram o formato corrigido automaticamente
-  (espaços, vírgula no preço, data no padrão brasileiro). Os ajustes aparecem em cada linha.</p>
-{% endif %}
+
+<div class="acoes-lote">
+  <p class="apoio">
+    {{ lote.promocoes_ativas }} promoç{{ 'ões' if lote.promocoes_ativas != 1 else 'ão' }} deste lote ativa{{ 's' if lote.promocoes_ativas != 1 }} no ERP.
+    {% if lote.pendentes_lote %}{{ lote.pendentes_lote }} caso{{ 's' if lote.pendentes_lote != 1 }} aguardando aprovação:
+      <a href="/aprovacoes?lote={{ lote.codigo }}">decidir os casos deste lote</a>.{% endif %}
+    {% if lote.com_ajustes %}{{ lote.com_ajustes }} linha{{ 's' if lote.com_ajustes != 1 }} tiveram o formato corrigido automaticamente.{% endif %}
+  </p>
+  {% if usuario.perfil == 'aprovador' and lote.status == 'processado' %}
+  <details class="reverter" {% if erro_reversao %}open{% endif %}>
+    <summary>Reverter este lote</summary>
+    <p>As {{ lote.promocoes_ativas }} promoções ativas deste lote serão desativadas no ERP e os
+      {{ lote.pendentes_lote }} casos pendentes serão encerrados. Nada é apagado: o lote e as decisões
+      continuam no histórico. Outros lotes não são afetados.</p>
+    {% if erro_reversao %}<p class="alerta erro" role="alert">{{ erro_reversao }}</p>{% endif %}
+    <form method="post" action="/lotes/{{ lote.codigo }}/reverter" class="formulario">
+      <label>Motivo da reversão
+        <textarea name="motivo" rows="2" minlength="10" required placeholder="Ex.: o comercial enviou a planilha da semana errada"></textarea>
+      </label>
+      <button class="botao perigo">Reverter lote {{ lote.codigo }}</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
 
 <h2>{{ NOMES_LISTA[lista] }} <small>({{ linhas | length }})</small></h2>
 {% if linhas %}
@@ -51,14 +72,15 @@
         <td>{{ l.data_inicio | data_br }} a {{ l.data_fim | data_br }}</td>
         <td>
           <span class="status {{ l.classificacao }}">{{ NOMES_STATUS[l.status] }}</span>
+          {% if l.decisao %}
+          <p class="decidido">{{ NOMES_DECISAO[l.decisao] }} por {{ l.decidido_por }} em {{ l.decidido_em }}: {{ l.justificativa }}</p>
+          {% endif %}
           {% if l.motivos %}
           <ul class="motivos">
-            {% for m in l.motivos %}
-            <li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>
-            {% endfor %}
+            {% for m in l.motivos %}<li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>{% endfor %}
           </ul>
           {% endif %}
-          {% if l.correcao_sugerida and l.correcao_sugerida.get('cod_produto') %}
+          {% if l.status == 'pendente' and l.correcao_sugerida and l.correcao_sugerida.get('cod_produto') %}
           <p class="sugestao">Sugestão: código {{ l.correcao_sugerida.cod_produto }}.</p>
           {% endif %}
           {% if l.normalizacoes %}
@@ -75,4 +97,27 @@
 {% else %}
 <p class="vazio">Nenhuma linha nesta lista.</p>
 {% endif %}
+
+<h2>Histórico do lote</h2>
+<ol class="historico">
+  {% for h in historico %}
+  <li>
+    <time>{{ h.quando }}</time>
+    <span>
+    {% if h.acao == 'LOTE_ENVIADO' %}
+      {{ h.usuario if h.usuario != 'Sistema' else (h.detalhes.remetente_email or 'Sistema') }} enviou o lote:
+      {{ h.detalhes.cadastrada }} cadastradas, {{ h.detalhes.revisao }} em revisão, {{ h.detalhes.rejeitada }} rejeitadas.
+    {% elif h.acao == 'LINHA_APROVADA' %}
+      {{ h.usuario }} aprovou a linha {{ h.detalhes.numero_linha }}{% if h.detalhes.decisao == 'aprovar_com_correcao' %} com correção{% endif %}: {{ h.detalhes.justificativa }}
+    {% elif h.acao == 'LINHA_REPROVADA' %}
+      {{ h.usuario }} reprovou a linha {{ h.detalhes.numero_linha }}: {{ h.detalhes.justificativa }}
+    {% elif h.acao == 'LOTE_REVERTIDO' %}
+      {{ h.usuario }} reverteu o lote ({{ h.detalhes.promocoes_desativadas }} promoções desativadas): {{ h.detalhes.motivo }}
+    {% else %}
+      {{ h.usuario }}: {{ h.acao }}
+    {% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ol>
 {% endblock %}

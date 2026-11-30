@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set menu = 'aprovacoes' %}
+{% block titulo %}Aprovações · Cadastro de promoções{% endblock %}
+{% block conteudo %}
+<h1>Aprovações</h1>
+<p class="apoio">Casos que o sistema não cadastra sozinho: preço abaixo do custo, desconto alto, dados
+  ambíguos ou com correção sugerida. Cada decisão fica registrada com o nome de quem decidiu, a data e a justificativa.</p>
+
+{% if ultima %}
+<p class="alerta sucesso" role="status">Decisão registrada: linha {{ ultima.numero_linha }}{% if ultima.id_linha %} ({{ ultima.id_linha }}){% endif %}
+  do lote {{ ultima.codigo }} ficou como <strong>{{ NOMES_STATUS[ultima.status] | lower }}</strong>.</p>
+{% endif %}
+{% if usuario.perfil != 'aprovador' %}
+<p class="alerta">Você está como operador: pode acompanhar os casos, mas só o aprovador decide.</p>
+{% endif %}
+
+{% if lotes|length > 1 or lote_filtro %}
+<form method="get" class="filtro">
+  <label>Lote
+    <select name="lote" onchange="this.form.submit()">
+      <option value="">Todos os lotes</option>
+      {% for l in lotes %}<option value="{{ l.codigo }}" {% if l.codigo == lote_filtro %}selected{% endif %}>{{ l.codigo }} ({{ l.n }})</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button class="botao secundario">Filtrar</button></noscript>
+</form>
+{% endif %}
+
+{% if not linhas %}
+<p class="vazio">Nenhum caso aguardando aprovação{% if lote_filtro %} neste lote{% endif %}.</p>
+{% endif %}
+
+{% for l in linhas %}
+<article class="caso" id="linha-{{ l.id }}">
+  <div class="caso-dados">
+    <h2>{{ l.descricao_cadastro or (l.dados_originais.get('descricao_produto') or 'Produto sem descrição') }}</h2>
+    <p class="caso-origem"><a href="/lotes/{{ l.lote_codigo }}">Lote {{ l.lote_codigo }}</a>, linha {{ l.numero_linha }}{% if l.id_linha %} ({{ l.id_linha }}){% endif %}{% if l.solicitante %}, pedido por {{ l.solicitante }}{% endif %}</p>
+    <dl class="ficha">
+      <div><dt>Código</dt><dd>{{ l.cod_produto or 'não informado' }}</dd></div>
+      <div><dt>Filial</dt><dd>{{ l.cod_filial }}</dd></div>
+      <div><dt>Preço promocional</dt><dd>{{ l.preco_promocional | brl }}</dd></div>
+      <div><dt>Período</dt><dd>{{ l.data_inicio | data_br }} a {{ l.data_fim | data_br }}</dd></div>
+    </dl>
+    <ul class="motivos">
+      {% for m in l.motivos %}<li class="{{ m.severidade }}">{{ m.explicacao_ia or m.mensagem }}</li>{% endfor %}
+    </ul>
+    {% if l.candidatos %}
+    <div class="rolagem">
+      <table class="candidatos">
+        <caption>Como este preço fica em cada produto sugerido</caption>
+        <thead><tr><th>Código</th><th>Produto</th><th class="num">Preço atual</th><th class="num">Custo</th><th class="num">Desconto</th><th>Alertas</th></tr></thead>
+        <tbody>
+          {% for c in l.candidatos %}
+          <tr>
+            <td>{{ c.cod_produto }}{% if c.informado %}<br><small>informado</small>{% endif %}</td>
+            <td>{{ c.descricao }}</td>
+            <td class="num">{{ c.preco_atual | brl }}</td>
+            <td class="num">{{ c.custo | brl }}</td>
+            <td class="num">{{ c.desconto | pct }}</td>
+            <td>{% if c.alertas %}{{ c.alertas | join(' ') }}{% else %}Nenhum{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% if l.correcao_sugerida and l.correcao_sugerida.get('data_inicio') %}
+    <p class="sugestao">Correção sugerida: de {{ l.correcao_sugerida.data_inicio | data_br }} a {{ l.correcao_sugerida.data_fim | data_br }}.</p>
+    {% endif %}
+  </div>
+
+  {% if usuario.perfil == 'aprovador' %}
+  {% set com_erro = erro and erro.linha_id == l.id %}
+  <form method="post" action="/aprovacoes/{{ l.id }}" class="decisao">
+    <input type="hidden" name="lote_filtro" value="{{ lote_filtro or '' }}">
+    {% if com_erro %}<p class="alerta erro" role="alert">{{ erro.mensagem }}</p>{% endif %}
+    <fieldset>
+      <legend>Decisão</legend>
+      {% if l.pode_como_veio %}
+      <label class="opcao"><input type="radio" name="decisao" value="aprovar" required {% if com_erro and erro.decisao == 'aprovar' %}checked{% endif %}> Aprovar como veio</label>
+      {% endif %}
+      {% if l.tem_correcao %}
+      <label class="opcao"><input type="radio" name="decisao" value="aprovar_com_correcao" required {% if com_erro and erro.decisao == 'aprovar_com_correcao' %}checked{% endif %}> Aprovar com a correção sugerida</label>
+      {% if l.candidatos|length > 1 %}
+      <label class="sub">Código que vale
+        <select name="cod_produto">
+          <option value="">Escolha</option>
+          {% for c in l.candidatos %}<option value="{{ c.cod_produto }}">{{ c.cod_produto }}, {{ c.descricao }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% endif %}
+      <label class="opcao"><input type="radio" name="decisao" value="reprovar" required {% if com_erro and erro.decisao == 'reprovar' %}checked{% endif %}> Reprovar</label>
+    </fieldset>
+    <label>Justificativa
+      <textarea name="justificativa" rows="3" minlength="10" required placeholder="Ex.: confirmado com o comercial que o preço está certo">{{ erro.justificativa if com_erro else '' }}</textarea>
+    </label>
+    <button class="botao">Registrar decisão</button>
+  </form>
+  {% endif %}
+</article>
+{% endfor %}
+{% endblock %}

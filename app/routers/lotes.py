@@ -1,11 +1,13 @@
-"""Envio de planilhas, histórico de lotes e detalhe de um lote."""
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+"""Envio de planilhas, histórico de lotes, detalhe e reversão de um lote."""
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 
-from app.auth import usuario_atual
+from app import consultas
+from app.auth import exigir_aprovador, usuario_atual
 from app.db import conectar
-from app.servicos.lotes import registrar_lote
-from app.telas import NOMES_LISTA, templates
+from app.servicos.erros import ErroNegocio
+from app.servicos.lotes import registrar_lote, reverter_lote
+from app.telas import NOMES_LISTA, pagina
 from app.validacao.normalizacao import ErroArquivo
 
 router = APIRouter()
@@ -26,9 +28,7 @@ def _historico(conn) -> list[dict]:
 
 def _tela_lotes(request: Request, usuario: dict, erro: str | None = None, status_code: int = 200):
     with conectar() as conn:
-        lotes = _historico(conn)
-    return templates.TemplateResponse(
-        request, "lotes.html", {"usuario": usuario, "lotes": lotes, "erro": erro}, status_code=status_code)
+        return pagina(request, "lotes.html", conn, usuario, status_code, lotes=_historico(conn), erro=erro)
 
 
 @router.get("/lotes")
@@ -51,35 +51,43 @@ async def enviar_lote(request: Request, arquivo: UploadFile = File(...), usuario
     return RedirectResponse(f"/lotes/{resultado['codigo']}", status_code=303)
 
 
-@router.get("/lotes/{codigo}")
-def ver_lote(request: Request, codigo: str, lista: str = "revisao", usuario: dict = Depends(usuario_atual)):
+def _tela_lote(request: Request, codigo: str, lista: str, usuario: dict,
+               erro_reversao: str | None = None, status_code: int = 200):
     if lista not in NOMES_LISTA:
         lista = "revisao"
     with conectar() as conn:
         lote = conn.execute(
-            """SELECT l.*, coalesce(u.nome, l.remetente_email) AS enviado_por_nome,
-                      to_char(l.recebido_em AT TIME ZONE 'America/Recife', 'DD/MM/YYYY "às" HH24:MI') AS recebido
-               FROM lotes l LEFT JOIN usuarios u ON u.id = l.enviado_por WHERE l.codigo = %s""",
+            """SELECT l.*, coalesce(u.nome, l.remetente_email) AS enviado_por_nome, r.nome AS revertido_por_nome,
+                      to_char(l.recebido_em AT TIME ZONE 'America/Recife', 'DD/MM/YYYY "às" HH24:MI') AS recebido,
+                      to_char(l.revertido_em AT TIME ZONE 'America/Recife', 'DD/MM/YYYY "às" HH24:MI') AS revertido,
+                      (SELECT count(*) FROM promocoes p WHERE p.lote_id = l.id AND p.ativa) AS promocoes_ativas,
+                      (SELECT count(*) FROM linhas_lote x WHERE x.lote_id = l.id AND x.status = 'pendente') AS pendentes_lote,
+                      (SELECT count(*) FROM linhas_lote x WHERE x.lote_id = l.id
+                         AND jsonb_array_length(x.normalizacoes) > 0) AS com_ajustes
+               FROM lotes l
+               LEFT JOIN usuarios u ON u.id = l.enviado_por
+               LEFT JOIN usuarios r ON r.id = l.revertido_por
+               WHERE l.codigo = %s""",
             (codigo,),
         ).fetchone()
         if not lote:
             raise HTTPException(404, "Lote não encontrado")
-        linhas = list(conn.execute(
-            """SELECT l.*, p.descricao AS descricao_cadastro,
-                      coalesce(json_agg(json_build_object('codigo', m.codigo, 'severidade', m.severidade,
-                                                          'mensagem', m.mensagem, 'explicacao_ia', m.explicacao_ia)
-                               ORDER BY m.id) FILTER (WHERE m.id IS NOT NULL), '[]') AS motivos
-               FROM linhas_lote l
-               LEFT JOIN motivos_linha m ON m.linha_id = l.id
-               LEFT JOIN produtos p ON p.cod_produto = l.cod_produto
-               WHERE l.lote_id = %s AND l.classificacao = %s
-               GROUP BY l.id, p.descricao
-               ORDER BY l.numero_linha""",
-            (lote["id"], lista),
-        ))
-        com_ajustes = conn.execute(
-            "SELECT count(*) AS n FROM linhas_lote WHERE lote_id = %s AND jsonb_array_length(normalizacoes) > 0",
-            (lote["id"],),
-        ).fetchone()["n"]
-    return templates.TemplateResponse(request, "lote.html", {
-        "usuario": usuario, "lote": lote, "linhas": linhas, "lista": lista, "com_ajustes": com_ajustes})
+        linhas = consultas.linhas(conn, "l.lote_id = %s AND l.classificacao = %s", (lote["id"], lista))
+        historico = consultas.historico_lote(conn, lote["id"])
+        return pagina(request, "lote.html", conn, usuario, status_code, lote=lote, linhas=linhas,
+                      lista=lista, historico=historico, erro_reversao=erro_reversao)
+
+
+@router.get("/lotes/{codigo}")
+def ver_lote(request: Request, codigo: str, lista: str = "revisao", usuario: dict = Depends(usuario_atual)):
+    return _tela_lote(request, codigo, lista, usuario)
+
+
+@router.post("/lotes/{codigo}/reverter")
+def reverter(request: Request, codigo: str, motivo: str = Form(""), usuario: dict = Depends(exigir_aprovador)):
+    try:
+        with conectar() as conn:
+            reverter_lote(conn, codigo, usuario["id"], motivo)
+    except ErroNegocio as e:
+        return _tela_lote(request, codigo, "cadastrada", usuario, str(e), 400)
+    return RedirectResponse(f"/lotes/{codigo}?lista=cadastrada", status_code=303)
