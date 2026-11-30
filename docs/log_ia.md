@@ -81,3 +81,5 @@
 - **Banco desatualizado em produção:** o botão "Explicar com IA" deu erro 500 porque eu não tinha aplicado a migration nova no Supabase. Apliquei, conferi, e o painel passou a avisar quando falta migration.
 - **Fluxo de e-mail de ponta a ponta:** e-mail real com o CSV → lote L-20261130-0003 criado → resumo recebido no meu e-mail → aviso ao aprovador na caixa de teste.
 - **Permissões:** o operador vê a fila mas não decide nem reverte (testado na tela e no teste automatizado).
+- **Versões das dependências:** o `requirements.txt` estava sem versões fixas. Ao fixar as versões do Docker, a conferência no PyPI mostrou que 5 bibliotecas exigem Python 3.11 ou superior, e o meu ambiente local era 3.10 (que já tinha saído de suporte). Fixei as versões, atualizei o ambiente local para 3.12 e rodei os 85 testes de novo.
+- **Segredos no repositório:** conferi que nenhum `.env` foi versionado e busquei chaves e senhas no histórico completo de commits. Nada encontrado.

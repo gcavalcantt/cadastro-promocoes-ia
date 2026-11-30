@@ -63,6 +63,10 @@ IA (Groq, plano gratuito, sem cartão cadastrado: o gasto é zero por definiçã
 
 Princípio: **cada sistema guarda só os segredos que usa**. O `.env.example` documenta as variáveis sem valores. Variáveis sensíveis na Vercel ficam ocultas depois de salvas.
 
+O `docker-compose.yml` traz um `JWT_SECRET` padrão, com o nome `segredo-apenas-para-uso-local-no-docker-troque-em-producao`, para que o avaliador consiga rodar localmente sem configurar nada. Ele só vale no Docker; em produção, o `JWT_SECRET` é outro, gerado aleatoriamente e guardado na Vercel.
+
+**Verificação feita antes da entrega:** nenhum `.env` aparece entre os arquivos versionados (`git ls-files`), e a busca no histórico completo de commits (`git log --all -p`) não encontrou chaves do Groq (`gsk_`) nem endereços do banco com senha.
+
 Incidente real durante o desenvolvimento: a senha do banco foi colada num chat com a IA. A senha foi trocada no Supabase antes de ser usada. Regra adotada: ao compartilhar erros ou telas, trocar qualquer segredo por `***`.
 
 ## Como desfazer um erro

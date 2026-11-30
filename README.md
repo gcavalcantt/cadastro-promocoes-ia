@@ -12,8 +12,10 @@ Em uma frase: **um pipeline de ingestão e qualidade de dados, com validação p
 - [Como funciona](#como-funciona)
 - [O que foi entregue](#o-que-foi-entregue)
 - [O que é automático e o que exige aprovação](#o-que-é-automático-e-o-que-exige-aprovação)
+- [Suposições sobre os dados](#suposições-sobre-os-dados)
 - [Onde usei IA e onde usei regra fixa](#onde-usei-ia-e-onde-usei-regra-fixa)
 - [Stack e por quê](#stack-e-por-quê)
+  - [Ferramentas por etapa](#ferramentas-por-etapa)
 - [Como rodar localmente](#como-rodar-localmente)
   - [Testes](#testes)
   - [Publicação](#publicação)
@@ -57,7 +59,7 @@ flowchart LR
 | 7. Aprovação humana com justificativa, autor e data | Tela **Aprovações** |
 | 8. Lotes, auditoria e reversão | Página do lote: histórico e botão de reverter (aprovador) |
 | 9. Duplicidade e sobreposição entre lotes | Regras `DUPLICADA_LOTE_ANTERIOR` e `SOBREPOE_PROMOCAO_ATIVA`, mais restrição no banco |
-| 10. Entrada por e-mail | `n8n/fluxo_email.json` e rota `/integracao/email` |
+| 10. Entrada por e-mail | [`docs/fluxo_email.md`](docs/fluxo_email.md), `n8n/fluxo_email.json` e rota `/integracao/email` |
 | 11. Casos de teste com taxa de acerto | [`docs/casos_teste.md`](docs/casos_teste.md): 21 casos, 100% |
 | 12. Dashboard evoluído | Painel: histórico por lote, tempo economizado, alertas de anomalia |
 | 13. Governança e risco | [`docs/governanca.md`](docs/governanca.md) |
@@ -77,6 +79,27 @@ Os limites ficam em [`app/validacao/parametros.py`](app/validacao/parametros.py)
 As datas são conferidas com a data de recebimento definida no enunciado (30/11/2026), pela variável `DATA_REFERENCIA`. Sem ela, a mesma planilha daria outro resultado em dezembro.
 
 Resultado na planilha de referência (150 linhas): **76 cadastradas, 41 em revisão, 33 rejeitadas.**
+
+## Suposições sobre os dados
+
+O enunciado não diz o que está certo ou errado na planilha. Onde houve dúvida, estas foram as suposições:
+
+| Situação | Suposição |
+|---|---|
+| Data de referência | "Hoje" é 30/11/2026, a data de recebimento definida no enunciado (variável `DATA_REFERENCIA`) |
+| Datas com barra (`02/12/2026`) | Padrão brasileiro: dia/mês/ano |
+| Códigos 2xxx ("Combo Verão", "Cesta Básica Premium", "Produto Teste") | Kits ou itens sem cadastro: rejeitados como produto inexistente. Na POC, perguntar se o ERP tem cadastro de kits |
+| Preço promocional maior que o preço atual | Revisão, e não rejeição: o preço atual do cadastro pode estar desatualizado |
+| Data de fim antes da de início | Revisão com a inversão sugerida; o sistema só aplica se o aprovador aceitar |
+| Linha idêntica repetida no mesmo lote | A primeira segue; as repetições são rejeitadas |
+| Mesmo produto e filial com períodos que se cruzam no lote | As duas linhas vão para revisão: não há como saber qual preço vale |
+| Código e descrição apontando para produtos diferentes | O código informado vale para calcular desconto e custo até o aprovador decidir; a tela mostra como o preço fica em cada candidato |
+| Limite de desconto de 30% | Tirado dos dados: os descontos normais vão de 0% a 30%, nenhum entre 30% e 60%, e os seguintes são de 77% a 90% |
+| Desconto acima de 50% | Provável erro de digitação, com alerta específico na revisão |
+| Duração acima de 60 dias | Revisão: a média da planilha é 18 dias, e os casos longos têm cerca de 5 meses (provável erro de ano ou mês) |
+| Promoção que já começou e ainda não terminou na data de recebimento | Aceita: vale do cadastro até o fim |
+| Descrição com acento ou caixa diferente do cadastro | Não é divergência (a comparação ignora acento e maiúsculas) |
+| Período do filtro do painel | Data de recebimento da planilha, e não a vigência da promoção |
 
 ## Onde usei IA e onde usei regra fixa
 
@@ -105,6 +128,17 @@ A IA é o modelo aberto `openai/gpt-oss-120b`, pelo plano gratuito do Groq, com 
 Detalhes e o momento em que cada ferramenta descartada passaria a fazer sentido: [`docs/decisoes_tecnicas.md`](docs/decisoes_tecnicas.md).
 
 **Por que PostgreSQL:** os dados são relacionais (produto, filial, lote, linha, promoção, decisão); o próprio banco impede duas promoções ativas sobrepostas (restrição `EXCLUDE`), recusa decisão sem justificativa e bloqueia alteração da auditoria; transações fazem o lote e a reversão serem "tudo ou nada". O Supabase é Postgres gerenciado, open source, gratuito e com dados no Brasil.
+
+### Ferramentas por etapa
+
+| Etapa | Ferramenta |
+|---|---|
+| Análise dos dados, regras e construção do código | Claude (claude.ai, chat), com revisão e testes meus a cada etapa ([log de IA](docs/log_ia.md)) |
+| IA dentro da aplicação | Groq, modelo aberto `openai/gpt-oss-120b` (reserva `gpt-oss-20b`) |
+| Banco | Supabase (PostgreSQL), região São Paulo; PostgreSQL 16 no Docker local |
+| Publicação | Vercel (região São Paulo) e GitHub |
+| Entrada por e-mail | n8n 1.123.102 em Docker, com Gmail criado só para o teste |
+| Ambiente local e testes | Docker Compose, Python 3.12, pytest |
 
 ## Como rodar localmente
 
@@ -135,8 +169,10 @@ Para testar, envie `data/exemplos/promocoes_semana.csv` na tela **Lotes**.
 
 ### Testes
 
+Precisa de Python 3.11 ou superior (testado com 3.12, a mesma versão do Docker e da Vercel).
+
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 pytest
@@ -178,7 +214,7 @@ docs/             plano, decisões técnicas, casos, governança, POC, log de IA
 
 - **Editar uma promoção já cadastrada** não existe na primeira versão: desfaz-se o lote e reenvia-se a planilha corrigida.
 - **Só CSV:** planilhas `.xlsx` não são aceitas.
-- **O n8n roda na máquina local**, pelo Docker: e-mails só são processados com ele ligado. Usa a versão 1, cujo suporte termina em 31/01/2027.
+- **O n8n roda na máquina local**, pelo Docker: e-mails só são processados com ele ligado (os que chegarem antes ficam na caixa e são lidos depois). Usa a versão 1, cujo suporte termina em 31/01/2027. Desenho e exemplos em [`docs/fluxo_email.md`](docs/fluxo_email.md).
 - **Tempo economizado** usa premissas (3 minutos por linha à mão, 2 minutos por decisão), que precisam ser medidas num cliente real.
 - **O filtro de período do painel** usa a data de recebimento da planilha, e não a vigência da promoção.
 - **Lotes revertidos** ficam fora dos números do painel por padrão (há opção para incluir).
@@ -192,6 +228,7 @@ docs/             plano, decisões técnicas, casos, governança, POC, log de IA
 |---|---|
 | [Plano da solução](docs/plano_solucao.md) | Proposta em 1 página para quem decide, e as respostas (a) e (b) da tarefa 5 |
 | [Decisões técnicas](docs/decisoes_tecnicas.md) | Cada escolha da stack, as alternativas rejeitadas e as quatro camadas de qualidade de dados |
+| [Entrada por e-mail](docs/fluxo_email.md) | Desenho do fluxo no n8n, cenários testados e exemplo real da resposta ao remetente |
 | [Casos de teste](docs/casos_teste.md) | Os 21 casos com critério de acerto (100%) e os 85 testes automatizados |
 | [Governança e risco](docs/governanca.md) | Permissões, LGPD, custo por execução, segredos, como desfazer um erro e melhorias |
 | [Plano de POC](docs/plano_poc.md) | Do fictício para um cliente real com ERP em Windows, com critério de seguir ou parar |
