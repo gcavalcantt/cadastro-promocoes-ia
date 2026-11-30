@@ -27,6 +27,8 @@ services:
       # Sobrescreve a DATABASE_URL do .env: dentro do compose o banco é o serviço "db"
       DATABASE_URL: postgresql://promocoes:${POSTGRES_PASSWORD:-promocoes_local}@db:5432/promocoes
       DATA_REFERENCIA: ${DATA_REFERENCIA:-2026-11-30}
+      # Valor padrão só para rodar localmente; em produção o JWT_SECRET vem da Vercel
+      JWT_SECRET: ${JWT_SECRET:-segredo-apenas-para-uso-local-no-docker-troque-em-producao}
     ports:
       - "8000:8000"
     depends_on:
